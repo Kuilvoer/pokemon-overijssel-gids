@@ -2,38 +2,41 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { LuSearch, LuSun, LuMoon } from 'react-icons/lu'
 import { DataProvider, norm, presetFilters, useData, useHash } from './store.jsx'
 import { cx } from './ui.jsx'
+import { parseGym } from './views/Gyms.jsx'
 import Drawer from './Drawer.jsx'
 import Start from './views/Start.jsx'
 import Gyms from './views/Gyms.jsx'
 import Trainers from './views/Trainers.jsx'
 import { Wild, Items, Shops } from './views/World.jsx'
 import { Dex, Learn, Tms, Moves, Abilities } from './views/Reference.jsx'
+import Extra from './views/Extra.jsx'
 
 const NAV = [
-  ['Route', 'route', [['start', 'Start', () => ''], ['gyms', 'Gyms & League', d => d.D.gyms.length], ['trainers', 'Trainers', d => new Set(d.D.trainers.map(r => r[1] + r[2])).size]]],
+  ['Route', 'route', [['start', 'Start', () => ''], ['gyms', 'Gyms & League', d => d.D.gyms.length], ['trainers', 'Trainers', d => new Set(d.D.trainers.map(r => r[11])).size], ['extra', "Extra's", d => d.D.wild.filter(r => r[2] === 'Eenmalig').length]]],
   ['Wereld', 'wereld', [['wild', 'Wilde Pokémon', d => new Set(d.D.wild.map(r => r[1])).size], ['items', 'Items', d => d.D.items.length], ['winkels', 'Winkels', d => new Set(d.D.shops.map(r => r[1])).size]]],
   ['Naslag', 'naslag', [['pokedex', 'Pokédex', d => d.D.dex.length], ['leersets', 'Leersets', d => d.learnBy.size], ['tms', "TM's en HM's", d => d.D.tms.length], ['moves', 'Moves', d => d.D.moves.length], ['abilities', 'Abilities', d => d.D.abil.length]]],
 ]
-const VIEWS = { start: Start, gyms: Gyms, trainers: Trainers, wild: Wild, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }
+const VIEWS = { start: Start, gyms: Gyms, trainers: Trainers, extra: Extra, wild: Wild, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }
 
 function Brand({ className }) {
+  const { versie } = useData()
   return (
     <a href="#start" className={cx('block no-underline', className)}>
       <b className="block font-pixel text-[22px] leading-[1.05] text-enamel-ink">Pokémon <span className="text-naslag">Overijssel</span></b>
-      <small className="mt-1 block text-[13px] text-enamel-muted">Complete gids · versie 1.0</small>
+      <small className="mt-1 block text-[13px] text-enamel-muted">Complete gids · versie {versie}</small>
     </a>
   )
 }
 
 /* Desktop: verticaal lijnendiagram. Elke groep is een lijn, elke pagina een halte. */
-function Rail({ view }) {
+function Rail({ view, inert }) {
   const d = useData()
   return (
-    <nav aria-label="Gids" className="sticky top-0 h-screen overflow-y-auto bg-enamel px-4 py-6 max-[900px]:hidden">
+    <nav aria-label="Gids" inert={inert} className="sticky top-0 h-screen overflow-y-auto bg-enamel px-4 py-6 max-[900px]:hidden">
       <Brand className="px-2" />
       {NAV.map(([g, line, items]) => (
         <div key={g} className="mt-7">
-          <h2 className="mb-1.5 px-2 text-[13px] font-extrabold tracking-wide text-enamel-muted">{g}</h2>
+          <p className="mb-1.5 px-2 text-[13px] font-extrabold tracking-wide text-enamel-muted">{g}</p>
           <ul className="lijn relative m-0 list-none p-0" style={{ '--c': `var(--line-${line})` }}>
             {items.map(([id, label, count]) => (
               <li key={id}>
@@ -70,40 +73,65 @@ function MobileLines({ view }) {
 
 function GlobalSearch() {
   const d = useData()
-  const [q, setQ] = useState(''), [openList, setOpenList] = useState(false)
-  const box = useRef(null)
+  const [q, setQ] = useState(''), [openList, setOpenList] = useState(false), [act, setAct] = useState(0)
+  const box = useRef(null), input = useRef(null)
   const idx = useMemo(() => {
     const a = []
     d.D.dex.forEach(r => a.push({ t: 'mon', n: r[1], e: 'Pokémon #' + r[0], k: norm(r[1]) }))
     d.D.moves.forEach(r => a.push({ t: 'move', n: r[0], e: 'Move, ' + r[1], k: norm(r[0]) }))
     d.D.abil.forEach(r => a.push({ t: 'abil', n: r[0], e: 'Ability', k: norm(r[0]) }))
     ;[...new Set(d.D.items.map(r => r[2]))].filter(n => !d.dexMap.has(n)).forEach(n => a.push({ t: 'item', n, e: 'Item', k: norm(n) }))
+    d.D.gyms.map(parseGym).forEach((p, sel) => {
+      const e = p.kind === 'gym' ? `Gym ${p.n}, ${p.city}` : p.kind === 'e4' ? `Elite Four ${p.n}` : 'Champion'
+      a.push({ t: 'gym', n: p.leader, e, sel, k: norm(p.leader) })
+      if (p.kind === 'gym') a.push({ t: 'gym', n: p.city, e: `Gym ${p.n}, ${p.leader}`, sel, k: norm(p.city) })
+    })
+    ;[...new Set(d.D.wild.map(r => r[1]))].forEach(n => a.push({ t: 'loc', n, e: 'Wilde Pokémon', k: norm(n) }))
+    ;[...new Map(d.D.trainers.map(r => [r[2], r[1]]))].forEach(([n, l]) => a.push({ t: 'trainer', n, e: 'Trainer, ' + l, k: norm(n) }))
+    d.D.tms.forEach(r => a.push({ t: 'move', n: r[1], label: `${r[0]} ${r[1]}`, e: r[0][0] === 'H' ? 'HM' : 'TM', k: norm(r[0] + ' ' + r[1]) }))
     return a
   }, [d])
   const nq = norm(q.trim())
   const hits = nq ? idx.filter(i => i.k.includes(nq)).sort((a, b) => (b.k.startsWith(nq) - a.k.startsWith(nq)) || a.k.length - b.k.length).slice(0, 10) : []
   useEffect(() => {
     const f = e => { if (!box.current?.contains(e.target)) setOpenList(false) }
-    document.addEventListener('click', f); return () => document.removeEventListener('click', f)
+    /* '/' springt naar het zoekveld, zoals op veel naslagsites. */
+    const k = e => { if (e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) { e.preventDefault(); input.current?.focus() } }
+    document.addEventListener('click', f); document.addEventListener('keydown', k)
+    return () => { document.removeEventListener('click', f); document.removeEventListener('keydown', k) }
   }, [])
+  const go = (view, id, p) => { presetFilters(id, p); location.hash = view }
   const pick = h => {
-    setOpenList(false); setQ('')
-    if (h.t === 'item') { presetFilters('items', { q: h.n, l: '', h: '', b: '' }); location.hash === '#items' ? location.reload() : (location.hash = 'items') }
+    setOpenList(false); setQ(''); input.current?.blur()
+    if (h.t === 'item') go('items', 'items', { q: h.n, l: '', h: '', b: '' })
+    else if (h.t === 'gym') go('gyms', 'gym', { sel: h.sel })
+    else if (h.t === 'loc') go('wild', 'wild', { l: h.n, q: '', m: '', b: '' })
+    else if (h.t === 'trainer') go('trainers', 'trainers', { q: h.n, b: '', l: '', s: '' })
     else d.open(h.t, h.n)
+  }
+  const show = openList && nq
+  const onKey = e => {
+    if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); setOpenList(true); setAct(i => (i + 1) % hits.length) }
+    else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); setAct(i => (i - 1 + hits.length) % hits.length) }
+    else if (e.key === 'Enter' && hits[act]) pick(hits[act])
+    else if (e.key === 'Escape') setOpenList(false)
   }
   return (
     <div ref={box} className="relative max-w-[560px] flex-1 max-[900px]:order-last max-[900px]:max-w-none max-[900px]:basis-full">
       <LuSearch aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
-      <input type="search" value={q} aria-label="Zoek in de hele gids" placeholder="Pokémon, move, ability of item" autoComplete="off"
-        onChange={e => { setQ(e.target.value); setOpenList(true) }} onFocus={() => setOpenList(true)}
-        onKeyDown={e => { if (e.key === 'Enter' && hits[0]) pick(hits[0]); if (e.key === 'Escape') setOpenList(false) }}
+      <input ref={input} type="search" value={q} aria-label="Zoek in de hele gids" placeholder="Pokémon, trainer, gym, move of item" autoComplete="off"
+        role="combobox" aria-expanded={!!show} aria-controls="zoeklijst" aria-autocomplete="list"
+        aria-activedescendant={show && hits[act] ? `zoek-${act}` : undefined}
+        onChange={e => { setQ(e.target.value); setAct(0); setOpenList(true) }} onFocus={() => setOpenList(true)} onKeyDown={onKey}
         className="h-12 w-full rounded-full border-[1.5px] border-line bg-card pl-10 pr-4 text-ink outline-none placeholder:text-muted focus:border-knoop focus:ring-3 focus:ring-knoop/25 max-[900px]:border-enamel-line" />
-      {openList && nq && (
-        <div className="pop absolute inset-x-0 top-[calc(100%+6px)] z-40 max-h-[60vh] overflow-auto rounded-xl border border-line bg-card p-1.5 text-ink shadow-[0_12px_32px_-12px_rgba(8,27,38,.45)]">
-          {hits.length ? hits.map(h => (
-            <button key={h.t + h.n} type="button" onClick={() => pick(h)} className="flex w-full justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 hover:bg-soft focus-visible:bg-soft">
-              <span>{h.n}</span><em className="text-[13px] not-italic text-muted">{h.e}</em>
-            </button>)) : <p className="m-2.5 text-muted">Niets gevonden.</p>}
+      <p className="sr-only" aria-live="polite">{show ? (hits.length ? `${hits.length} resultaten` : 'Niets gevonden') : ''}</p>
+      {show && (
+        <div id="zoeklijst" role="listbox" aria-label="Zoekresultaten" className="pop absolute inset-x-0 top-[calc(100%+6px)] z-40 max-h-[60vh] overflow-auto rounded-xl border border-line bg-card p-1.5 text-ink shadow-[0_12px_32px_-12px_rgba(8,27,38,.45)]">
+          {hits.length ? hits.map((h, i) => (
+            <div key={i} id={`zoek-${i}`} role="option" aria-selected={i === act} onMouseDown={e => e.preventDefault()} onClick={() => pick(h)} onMouseEnter={() => setAct(i)}
+              className={cx('flex w-full cursor-pointer justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors duration-100', i === act && 'bg-soft')}>
+              <span>{h.label || h.n}</span><em className="text-right text-[13px] not-italic text-muted">{h.e}</em>
+            </div>)) : <p className="m-2.5 text-muted">Niets gevonden. Probeer een Pokémon, trainer, gym, plaats of move.</p>}
         </div>
       )}
     </div>
@@ -129,11 +157,13 @@ function Shell() {
   const hash = useHash()
   const view = VIEWS[hash] ? hash : 'start'
   const View = VIEWS[view]
+  const { detail } = useData()
+  const busy = detail.length > 0
   useEffect(() => { window.scrollTo(0, 0) }, [view])
   return (
     <div className="min-h-screen min-[901px]:grid min-[901px]:grid-cols-[264px_minmax(0,1fr)]">
-      <Rail view={view} />
-      <div className="min-w-0">
+      <Rail view={view} inert={busy} />
+      <div className="min-w-0" inert={busy}>
         <header className="z-20 border-b border-line bg-paper/90 backdrop-blur min-[901px]:sticky min-[901px]:top-0 max-[900px]:border-enamel-line max-[900px]:bg-enamel">
           <div className="flex items-center gap-3 px-[clamp(16px,3vw,36px)] py-3 max-[900px]:flex-wrap">
             <Brand className="flex-1 min-[901px]:hidden" />

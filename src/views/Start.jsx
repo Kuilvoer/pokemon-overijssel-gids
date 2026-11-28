@@ -51,8 +51,8 @@ function TypeSpread() {
 const HERO = [640, 1024, 1600, 2400]
 
 export default function Start() {
-  const { D, tips, jos } = useData()
-  const trainers = new Set(D.trainers.map(r => r[1] + '|' + r[2])).size
+  const { D, tips, jos, versie } = useData()
+  const trainers = new Set(D.trainers.map(r => r[11])).size
   const facts = [[D.dex.length, 'Pokémon'], [trainers, 'trainers'], [new Set(D.wild.map(r => r[1])).size, 'vangplekken'], [D.moves.length, 'moves']]
   return (
     <>
@@ -62,7 +62,7 @@ export default function Start() {
           alt="Titelscherm van Pokémon Overijssel Version: het logo boven een pixel-zonsondergang met een molen aan de rivier"
           className="pixel aspect-[2752/1536] w-full rounded-2xl bg-enamel object-cover" />
         <div className="max-lg:order-3">
-          <h1 className="text-[1.75rem] font-extrabold leading-tight sm:text-[2.25rem]">Alles uit versie 1.0 op één plek</h1>
+          <h1 className="text-[1.75rem] font-extrabold leading-tight sm:text-[2.25rem]">Alles uit versie {versie} op één plek</h1>
           <p className="mt-3 max-w-[48ch] text-[1.125rem]">Teams, wilde Pokémon, items, winkels en de volledige Pokédex. Gemaakt om naast je emulator open te hebben.</p>
           <p className="mt-2 text-[15px] text-muted">Een game van Rody Damman. Gegevens uit de game zelf.</p>
           <dl className="mt-5 grid grid-cols-4 divide-x divide-line rounded-xl border border-line bg-card">
@@ -102,7 +102,7 @@ export default function Start() {
 
       <Section title="Wat staat waar" />
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
-        {[['gyms', 'Gyms & League', 'Teams van alle 8 gymleiders, de Elite Four en de Champion, met beloningen'], ['trainers', 'Trainers', 'Alle andere trainers per locatie, met items en moves'], ['wild', 'Wilde Pokémon', 'Gras, surfen en vissen per locatie, met levels en kansen'], ['items', 'Items', 'Item balls, cadeaus en gymbeloningen per locatie'], ['winkels', 'Winkels', 'Wat elke Poké Mart verkoopt'], ['pokedex', 'Pokédex', 'Types, stats en abilities van alle Pokémon die je kunt krijgen'], ['leersets', 'Leersets', 'Level-up moves per Pokémon'], ['tms', "TM's en HM's", 'Waar je ze krijgt'], ['moves', 'Moves', 'Type, kracht, nauwkeurigheid en PP'], ['abilities', 'Abilities', 'Uitleg van alle abilities']].map(([h, t, d]) => (
+        {[['gyms', 'Gyms & League', 'Teams van alle 8 gymleiders, de Elite Four en de Champion, ook de rematches'], ['extra', "Extra's", 'De weervogels van Salland, Big Zorin en de postgame'], ['trainers', 'Trainers', 'Alle andere trainers per locatie, met items en moves'], ['wild', 'Wilde Pokémon', 'Gras, surfen en vissen per locatie, met levels en kansen'], ['items', 'Items', 'Item balls, verstopte items, cadeaus en gymbeloningen'], ['winkels', 'Winkels', 'Wat elke Poké Mart verkoopt'], ['pokedex', 'Pokédex', 'Types, stats en abilities van alle Pokémon die je kunt krijgen'], ['leersets', 'Leersets', 'Level-up moves per Pokémon'], ['tms', "TM's en HM's", 'Waar je ze krijgt'], ['moves', 'Moves', 'Type, kracht, nauwkeurigheid en PP'], ['abilities', 'Abilities', 'Uitleg van alle abilities']].map(([h, t, d]) => (
           <a key={h} href={`#${h}`} className="block rounded-xl border border-line bg-card px-4 py-3.5 no-underline transition-colors hover:border-knoop">
             <b className="block text-[1.125rem] font-extrabold">{t}</b><span className="text-[14.5px] text-muted">{d}</span>
           </a>

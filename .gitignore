@@ -6,3 +6,5 @@ dist/
 .playwright-mcp/
 .impeccable/
 __pycache__/
+.cache/
+*.sav

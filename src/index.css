@@ -37,7 +37,8 @@
   --water: #0e7490;      /* water / kansbalken, uit de Wereld-lijn */
   --brick: #b8322e;      /* koraal als tekst */
   --focus: #0b7285;
-  --tint: 34%;           /* typekleur in koppen */
+  --tint: 34%;
+  --field-line: #78929e;  /* invoervelden, ≥3:1 */           /* typekleur in koppen */
   color-scheme: light;
 }
 .dark {
@@ -45,7 +46,7 @@
   --line-route: #ef6b66; --line-wereld: #3cc6d4;
   --paper: #081b26; --card: #0f2c3b; --soft: #163a4c; --line: #21495c;
   --ink: #e6f2f5; --muted: #9dbcc8;
-  --knoop: #3cc6d4; --water: #5fd0dc; --brick: #ef6b66; --focus: #ffcb05; --tint: 20%;
+  --knoop: #3cc6d4; --water: #5fd0dc; --brick: #ef6b66; --focus: #ffcb05; --tint: 20%; --field-line: #5a8597;
   color-scheme: dark;
 }
 
@@ -75,7 +76,8 @@
   --color-naslag: var(--line-naslag);
 }
 
-html { background: var(--paper); scrollbar-color: var(--line) transparent; }
+html { background: var(--paper); scrollbar-color: var(--line) transparent; scrollbar-gutter: stable; }
+p, li, dd { text-wrap: pretty; }
 body { @apply bg-paper font-sans text-ink antialiased; font-variant-numeric: tabular-nums; }
 h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.01em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
@@ -93,7 +95,7 @@ a { text-underline-offset: 3px; }
 }
 /* Overstapcirkel (League, gekozen station): gevuld, geel op email. */
 .station.overstap { background: var(--enamel); color: var(--sign); border-color: var(--enamel); box-shadow: 0 0 0 4px var(--c, var(--line-route)); }
-.dark .station.overstap { background: var(--enamel-2); color: var(--sign); border-color: var(--enamel-2); }
+.dark .station.overstap { background: var(--sign); color: var(--enamel); border-color: var(--sign); }
 .station.league { border-color: var(--line-naslag); }
 
 /* Pixel-art: nooit gladstrijken. */
@@ -102,7 +104,7 @@ a { text-underline-offset: 3px; }
 /* Lijnenkaart in de rail: verticale lijn achter de haltes. */
 .lijn::before { content: ""; position: absolute; left: 15px; top: 16px; bottom: 16px; width: 6px; border-radius: 3px; background: var(--c); }
 .halte { position: relative; z-index: 1; flex-shrink: 0; width: 16px; height: 16px; margin-left: 6px; border-radius: 50%; background: var(--enamel); border: 3px solid var(--c); }
-[aria-current="page"] > .halte { background: #fff; border-color: #fff; box-shadow: 0 0 0 3px var(--c); }
+[aria-current="page"] > .halte { background: var(--enamel-ink); border-color: var(--enamel-ink); box-shadow: 0 0 0 3px var(--c); }
 
 /* Beweging (fase 4): alleen micro-interacties met een doel. De reduced-motion-regel bovenaan zet alles uit. */
 .press { transition: scale 120ms var(--ease-out), background-color 150ms, border-color 150ms, color 150ms; }

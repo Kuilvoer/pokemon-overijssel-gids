@@ -1,0 +1,147 @@
+{
+ "inhoud": [
+  [
+   "Gyms & League",
+   "Teams van alle 8 gymleiders, de Elite Four en de Champion, met beloningen"
+  ],
+  [
+   "Extra's",
+   "De weervogels van Salland, Big Zorin, de postgame en de startopties"
+  ],
+  [
+   "Trainers",
+   "Alle andere trainers per locatie, met items en moves"
+  ],
+  [
+   "Wilde Pokémon",
+   "Gras, surfen en vissen per locatie, met levels en kansen"
+  ],
+  [
+   "Items",
+   "Item balls, verstopte items, cadeaus en gymbeloningen per locatie"
+  ],
+  [
+   "Winkels",
+   "Wat elke Poké Mart verkoopt"
+  ],
+  [
+   "Pokédex",
+   "Alle Pokémon die je kunt krijgen (en hun evoluties): types, stats, abilities"
+  ],
+  [
+   "Leersets",
+   "Level-up moves per Pokémon (filter op de Pokémon)"
+  ],
+  [
+   "TM's",
+   "Alle TM's en HM's die je in het spel krijgt, ook de verstopte"
+  ],
+  [
+   "Moves",
+   "Type, kracht, nauwkeurigheid en PP van alle moves in deze gids"
+  ],
+  [
+   "Abilities",
+   "Uitleg van alle abilities in de Pokédex"
+  ]
+ ],
+ "capuitleg": "Level cap = het hoogste level dat je Pokémon kunnen halen tot je de volgende badge hebt. Na de 8e badge is de cap {cap}; als Champion is er geen cap meer.",
+ "tips": [
+  [
+   "Starter",
+   "Kies bij Meester Gerard in de school van Hoonhorst: Treecko, Torchic of Mudkip (Lv. 5)."
+  ],
+  [
+   "Startopties",
+   "Bij een nieuw spel kies je Kaizo of Normal, single of double battles, de Exp. Share als item of voor het hele team, en de shiny-kans (1/8192, 1/4096 of 1/512). Alleen de Exp. Share kun je later nog omzetten bij Start > Opties."
+  ],
+  [
+   "Kaizo-regels",
+   "In Kaizo: geen items in gevechten en een harde level cap. In Normal mogen items wel en krijg je boven de cap nog wat EXP. De trainers blijven even sterk."
+  ],
+  [
+   "Exp. Share",
+   "Krijg je van Teun in Hoonhorst (na het gevecht). Ben je al verder? Praat nog eens met Teun."
+  ],
+  [
+   "HM's",
+   "Je hoeft een HM niet te leren. Heb je de HM in je tas, de badge en een Pokémon in je team die de move kán leren, dan werkt het al."
+  ],
+  [
+   "Gymbeloning",
+   "Na elke badge kies je één extra beloning: een battle item, een sterke Pokémon of een TM. Kies je later? Praat dan nog eens met de gymleider."
+  ],
+  [
+   "Ruil-evoluties",
+   "Ruilen hoeft niet. Kadabra, Machoke, Graveler, Haunter, Boldore, Gurdurr, Karrablast en Shelmet evolueren op level 37. Ruil-items en evolutiestenen zijn te koop in de latere Poké Marts."
+  ],
+  [
+   "Jos Bovenmars",
+   "EV-coach in elk Pokémon Center (links van de balie). Kies een stat en vecht tegen een team dat alleen die EV geeft (level = level cap − 5). Hij kan ook alle EV's van een Pokémon op nul zetten."
+  ],
+  [
+   "Natuurcoach Nina",
+   "In elk Pokécenter, rechts van de balie. Verandert de nature van een Pokémon voor ₽5.000."
+  ],
+  [
+   "Jan van de Kamp",
+   "IV-trainer in elk Pokécenter. Zet één IV op 31 voor ₽3.000 per stat."
+  ],
+  [
+   "Movehulp",
+   "In elke Poké Mart. Leert vergeten level-up moves terug en laat moves vergeten, gratis."
+  ],
+  [
+   "Pokémon cadeau",
+   "Eevee (Ankum), Riolu (Oudleusen) en Larvesta (Ommen). Zie het blad Items voor de rest."
+  ]
+ ],
+ "jos": [
+  [
+   "HP",
+   "Wigglytuff, Alomomola, Snorlax, Wailord, Audino, Lickilicky"
+  ],
+  [
+   "Attack",
+   "Machoke, Primeape, Kingler, Pinsir, Rhydon, Sawk"
+  ],
+  [
+   "Defense",
+   "Graveler, Cloyster, Forretress, Skarmory, Sandslash, Torkoal"
+  ],
+  [
+   "Sp. Atk",
+   "Kadabra, Haunter, Magneton, Exeggutor, Porygon2, Ampharos"
+  ],
+  [
+   "Sp. Def",
+   "Tentacruel, Mantine, Hypno, Mr. Mime, Grumpig, Umbreon"
+  ],
+  [
+   "Speed",
+   "Rapidash, Electrode, Persian, Jolteon, Dugtrio, Starmie"
+  ]
+ ],
+ "bron": "Gegevens rechtstreeks uit de broncode van versie {versie} gehaald. Kansen zijn per methode (gras, surfen, per hengel).",
+ "extra": {
+  "vogels": {
+   "titel": "De weervogels van Salland",
+   "tekst": "Boswachter Willemien vertelt het verhaal en brengt je naar elke plek. Vlucht je of verlies je, dan blijft de vogel staan en kun je het opnieuw proberen. Alle drie hebben 31 IV's.",
+   "plekken": {
+    "Stroomhal (Route 12)": "Na badge 5. Een hal van Team Beton aan de Vecht, met een knoppenpuzzel en drie Betonwerkers.",
+    "IJskelder (Route 6)": "Na badge 6. Een glijpuzzel op ijs bij Havezate De Colckhof, met een schaatsduo (dubbelgevecht).",
+    "Lemelerberg": "Na badge 7, een nieuwe kaart ten oosten van Ommen. Moltres laat zich pas vangen als je Zapdos en Articuno hebt gevangen of verslagen."
+   },
+   "beloning": "Lemelerberg"
+  },
+  "zorin": {
+   "titel": "Big Zorin",
+   "tekst": "Een geheim grotje, bereikbaar via een paadje tussen de bomen op Route 6. Open na gym 6. Versla hem en je krijgt één keer Leftovers.",
+   "plek": "Zorinsgrot (Route 6)"
+  },
+  "postgame": {
+   "titel": "Na de Champion",
+   "tekst": "Gymleiders vragen om een rematch, zo vaak je wilt. De eerste winst op elke leider geeft een starter uit een andere regio. De Elite Four en Justin vechten een tweede ronde. Na Justin ronde 2 kies je bij Meester Gerard in de school nog een starter."
+  }
+ }
+}

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
 export const BASE = import.meta.env.BASE_URL
 const Ctx = createContext(null)
@@ -15,13 +15,16 @@ export const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(
 function build(D, sprites, spriteNames, trainerSprites) {
   const dexMap = new Map(D.dex.map(r => [r[1], r]))
   const gymUse = new Map()
-  D.gyms.forEach(g => g.team.forEach(t => {
+  D.gyms.forEach(g => [[g.team, ''], [g.rematch || [], g.title.startsWith('Gym') ? ' (rematch)' : ' (ronde 2)']].forEach(([team, extra]) => team.forEach(t => {
+    if (t[0] === 'Na de badge') return
     if (!gymUse.has(t[0])) gymUse.set(t[0], [])
-    gymUse.get(t[0]).push({ title: g.title, lv: t[1] })
-  }))
+    gymUse.get(t[0]).push({ title: g.title + extra, lv: t[1] })
+  })))
   const names = [...dexMap.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const josNames = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed']
-  const tipNames = ['Starter', 'Exp. Share', 'Jos Bovenmars', 'Gymbeloning', 'Kaizo-regels', 'Pokémon cadeau']
+  /* Startteksten staan in vaste blokken: tips tussen 'Handig om te weten' en de Jos-kop, daarna Jos' teams. */
+  const at = t => D.start.findIndex(r => r[0] === t)
+  const tipsAt = at('Handig om te weten'), josAt = at('Jos Bovenmars: trainingsteams')
+  const versie = (String(D.start[1]?.[0] || '').match(/versie ([\d.]+)/) || [])[1] || ''
   return {
     D, sprites, spriteNames, trainerSprites, dexMap,
     moveMap: new Map(D.moves.map(r => [r[0], r])),
@@ -30,8 +33,9 @@ function build(D, sprites, spriteNames, trainerSprites) {
     gymUse,
     linkRe: new RegExp('(?<![\\w])(' + names.join('|') + ')(?![\\w])', 'g'),
     routeRows: D.start.filter(r => r.length === 6 && /^(Gym \d|League)/.test(r[0])),
-    tips: D.start.filter(r => r.length === 2 && tipNames.includes(r[0])),
-    jos: D.start.filter(r => r.length === 2 && josNames.includes(r[0])),
+    tips: D.start.slice(tipsAt + 1, josAt).filter(r => r.length === 2),
+    jos: D.start.slice(josAt + 1).filter(r => r.length === 2),
+    versie,
   }
 }
 
@@ -46,9 +50,21 @@ export function DataProvider({ children }) {
         .map(f => fetch(BASE + f).then(r => (r.ok ? r.json() : {})).catch(() => ({}))),
     ]).then(([D, m, names, trainers]) => setCtx(build(D, m, names, trainers))).catch(setErr)
   }, [])
-  const open = useCallback((kind, name) => setDetail(s => [...s, { kind, name }]), [])
-  const back = useCallback(() => setDetail(s => s.slice(0, -1)), [])
-  const close = useCallback(() => setDetail([]), [])
+  /* De drawer staat in de browsergeschiedenis: de terug-knop of -veeggebaar sluit hem, niet de pagina eronder. */
+  const stack = useRef([])
+  const sync = n => { stack.current = stack.current.slice(0, n); setDetail(stack.current) }
+  const open = useCallback((kind, name) => {
+    stack.current = [...stack.current, { kind, name }]
+    history.pushState({ ovDrawer: stack.current.length }, '')
+    setDetail(stack.current)
+  }, [])
+  const back = useCallback(() => { if (stack.current.length) history.back() }, [])
+  const close = useCallback(() => { const n = stack.current.length; if (n) history.go(-n) }, [])
+  useEffect(() => {
+    const f = () => sync(history.state?.ovDrawer || 0)
+    window.addEventListener('popstate', f)
+    return () => window.removeEventListener('popstate', f)
+  }, [])
   if (err) return <div className="p-10 text-center text-muted">De gegevens konden niet worden geladen ({String(err.message || err)}). Vernieuw de pagina.</div>
   if (!ctx) return <div className="p-20 text-center text-muted">Gids laden…</div>
   return <Ctx.Provider value={{ ...ctx, open, back, close, detail }}>{children}</Ctx.Provider>
@@ -60,9 +76,18 @@ export function useFilters(id, init) {
   const [, force] = useState(0)
   if (!saved.has(id)) saved.set(id, { ...init })
   const set = useCallback(p => { saved.set(id, { ...saved.get(id), ...p }); force(n => n + 1) }, [id])
+  useEffect(() => {
+    const f = e => { if (e.detail === id) force(n => n + 1) }
+    window.addEventListener('ov-filters', f)
+    return () => window.removeEventListener('ov-filters', f)
+  }, [id])
   return [saved.get(id), set]
 }
-export const presetFilters = (id, p) => saved.set(id, { ...(saved.get(id) || {}), ...p })
+/* Zet filters van buitenaf (zoeken, Start) en laat een open view meteen bijwerken: geen reload nodig. */
+export const presetFilters = (id, p) => {
+  saved.set(id, { ...(saved.get(id) || {}), ...p })
+  window.dispatchEvent(new CustomEvent('ov-filters', { detail: id }))
+}
 
 export function useHash() {
   const read = () => (location.hash || '#start').slice(1)

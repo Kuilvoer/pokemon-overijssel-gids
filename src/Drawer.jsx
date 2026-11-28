@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { LuArrowLeft, LuX } from 'react-icons/lu'
 import { has, useData } from './store.jsx'
 import { AbilLink, Linkified, Mon, Pill, Sprite, TypeChip, Types, cx, tyc } from './ui.jsx'
@@ -80,7 +80,7 @@ function MoveDetail({ name }) {
       {m ? (<><div className="flex flex-wrap gap-2.5">{[[m[3], 'Kracht'], [m[4], 'Nauwkeurigheid'], [m[5], 'PP'], [m[2], 'Soort']].map(([v, l]) => (
         <div key={l} className="min-w-[96px] rounded-xl border border-line bg-card px-3.5 py-2.5"><b className="block text-[1.75rem] font-extrabold leading-none tabular-nums">{v}</b><span className="text-[13.5px] text-muted">{l}</span></div>))}</div>
         <p className="text-[17px]">{m[6]}</p></>) : <p className="text-muted">Geen gegevens over deze move in de gids.</p>}
-      {tm.length > 0 && <Sec title="TM of HM"><dl className="grid grid-cols-[auto_1fr] gap-x-3">{tm.map(t => <><dt key={t[0]} className="font-extrabold">{t[0]}</dt><dd>{t[7]}</dd></>)}</dl></Sec>}
+      {tm.length > 0 && <Sec title="TM of HM"><dl className="grid grid-cols-[auto_1fr] gap-x-3">{tm.map(t => <Fragment key={t[0]}><dt className="font-extrabold">{t[0]}</dt><dd>{t[7]}</dd></Fragment>)}</dl></Sec>}
       <Sec title="Gebruikt door trainers"><p>{used} keer in een team van een trainer, gymleider of League-lid.</p></Sec>
       <Sec title={`Geleerd door ${new Set(by.map(r => r[0])).size} Pokémon`}>
         <div className="flex flex-wrap gap-x-2 gap-y-1.5">{by.map((r, i) => <span key={i} className="rounded-lg border border-line bg-card px-2 py-0.5"><Mon name={r[0]} className="!font-medium !no-underline" /><small className="ml-1.5 text-muted">{r[1] === 0 ? 'evolutie' : 'Lv ' + r[1]}</small></span>)}</div>
@@ -109,11 +109,15 @@ export default function Drawer() {
   const ref = useRef(null), lastFocus = useRef(null), last = useRef(null)
   if (cur) last.current = cur
   const shown = cur || last.current /* inhoud blijft staan terwijl het paneel wegschuift */
+  const closeBtn = useRef(null)
+  /* Focus gaat de drawer in en komt bij sluiten terug; de pagina eronder scrollt niet mee. */
   useEffect(() => {
     if (cur) {
       if (!lastFocus.current) lastFocus.current = document.activeElement
       ref.current?.scrollTo(0, 0)
+      closeBtn.current?.focus({ preventScroll: true })
     } else if (lastFocus.current) { lastFocus.current.focus?.({ preventScroll: true }); lastFocus.current = null }
+    document.documentElement.style.overflow = cur ? 'hidden' : ''
   }, [cur])
   useEffect(() => {
     const k = e => { if (e.key === 'Escape' && cur) close() }
@@ -128,7 +132,7 @@ export default function Drawer() {
         className={cx('fixed inset-y-0 right-0 z-[60] w-full max-w-[640px] overflow-auto overscroll-contain border-l border-line bg-paper shadow-[-16px_0_40px_-20px_rgba(8,27,38,.5)] transition-[translate] will-change-[translate]', cur ? 'translate-x-0 duration-[280ms] ease-[var(--ease-out)]' : 'translate-x-[102%] duration-200 ease-[var(--ease-in-out)]')}>
         <div className="sticky top-0 z-10 flex justify-between gap-2 border-b border-line bg-paper px-3.5 py-2.5">
           <button type="button" onClick={back} className={cx(btn, detail.length < 2 && 'invisible')}><LuArrowLeft aria-hidden />Terug</button>
-          <button type="button" onClick={close} className={btn}><LuX aria-hidden />Sluiten</button>
+          <button ref={closeBtn} type="button" onClick={close} className={btn}><LuX aria-hidden />Sluiten</button>
         </div>
         <div className="flex flex-col gap-5 p-[18px] pb-16">
           {shown?.kind === 'mon' && <MonDetail key={shown.name} name={shown.name} />}

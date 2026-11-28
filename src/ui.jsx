@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Children, useEffect, useMemo, useState } from 'react'
 import {
   LuFlame, LuDroplet, LuZap, LuLeaf, LuSnowflake, LuSwords, LuSkull, LuMountain, LuFeather,
-  LuBrain, LuBug, LuGem, LuGhost, LuMoon, LuShield, LuSparkles, LuCircle, LuWind, LuChevronUp, LuChevronDown,
+  LuBrain, LuBug, LuGem, LuGhost, LuMoon, LuShield, LuSparkles, LuCircle, LuWind, LuChevronUp, LuChevronDown, LuSlidersHorizontal,
 } from 'react-icons/lu'
 import { BASE, has, useData } from './store.jsx'
 
 export const TC = {
-  Normal: '#A8A8A0', Fire: '#F0652B', Water: '#3F7FE0', Electric: '#F5C518', Grass: '#4CAF50', Ice: '#6FD0DE',
+  Normal: '#A8A8A0', Fire: '#F0652B', Water: '#4A88E8', Electric: '#F5C518', Grass: '#4CAF50', Ice: '#6FD0DE',
   Fighting: '#C23B2B', Poison: '#A04BC8', Ground: '#D2AC5E', Flying: '#8A9CEB', Psychic: '#F2568A', Bug: '#93AD1E',
   Rock: '#B3A465', Ghost: '#6E5CB0', Dragon: '#5B3FD6', Dark: '#5C4B44', Steel: '#8299A8', Fairy: '#EA8CC4',
 }
@@ -21,7 +21,9 @@ const lum = h => {
   const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
   return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255)
 }
-export const fg = h => (lum(h) > 0.34 ? '#1a1a14' : '#fff')
+/* Tekstkleur op een typekleur: wit of donker, wat het meeste contrast geeft. */
+const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+export const fg = h => (ratio(lum(h), 1) >= ratio(lum(h), lum('#1a1a14')) ? '#fff' : '#1a1a14')
 const cx = (...a) => a.filter(Boolean).join(' ')
 
 export function TypeChip({ t, compact }) {
@@ -30,7 +32,7 @@ export function TypeChip({ t, compact }) {
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md py-px pl-1.5 pr-2 text-[13px] font-bold leading-[1.45]"
       style={{ background: c, color: fg(c) }} title={t}>
-      <I aria-hidden className="size-3.5" />{!compact && t}
+      <I aria-hidden className="size-3.5" />{compact ? <span className="sr-only">{t}</span> : t}
     </span>
   )
 }
@@ -146,9 +148,25 @@ export const Empty = ({ children = 'Niets gevonden. Pas je filters aan.' }) => (
   <div className="col-span-full rounded-xl border-[1.5px] border-dashed border-line px-4 py-10 text-center text-muted">{children}</div>
 )
 
-const fieldCls = 'min-w-0 rounded-lg border-[1.5px] border-line bg-paper px-3 py-2 outline-none focus:border-knoop focus:ring-3 focus:ring-knoop/25'
+const fieldCls = 'min-w-0 rounded-lg border-[1.5px] border-[var(--field-line)] bg-paper px-3 py-2 placeholder:text-muted outline-none focus:border-knoop focus:ring-3 focus:ring-knoop/25'
+/* Filters: op mobiel alleen het zoekveld, de rest achter één knop, zodat de resultaten in beeld blijven. */
 export function Controls({ children }) {
-  return <div className="mb-4 grid grid-cols-2 gap-2.5 rounded-xl border border-line bg-card p-3.5 md:flex md:flex-wrap md:gap-3">{children}</div>
+  const wide = useWide()
+  const [open, setOpen] = useState(false)
+  const [first, ...rest] = Children.toArray(children)
+  const box = 'mb-4 grid grid-cols-2 gap-2.5 rounded-xl border border-line bg-card p-3.5 md:flex md:flex-wrap md:gap-3'
+  if (wide || !rest.length) return <div className={box}>{children}</div>
+  const active = rest.filter(c => c.props.value && !/^Sorteren/.test(c.props.label)).length
+  return (
+    <div className={box}>
+      {first}
+      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
+        className="press col-span-2 inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] border-[var(--field-line)] py-2 text-[14px] font-semibold">
+        <LuSlidersHorizontal aria-hidden className="size-4" />{open ? 'Verberg filters' : 'Filters'}{active > 0 && <span className="rounded-full bg-knoop px-1.5 text-[12px] text-white dark:text-paper">{active}</span>}
+      </button>
+      {open && rest}
+    </div>
+  )
 }
 export function SearchField({ label, value, onChange, placeholder }) {
   return (

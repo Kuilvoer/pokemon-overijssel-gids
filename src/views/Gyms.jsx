@@ -27,7 +27,7 @@ function Team({ team }) {
                 <td className={td}><div className="flex items-center gap-2.5"><MonSprite name={t[0]} a={t[2]} b={t[3]} size={48} /><Mon name={t[0]} /></div></td>
                 <td className={cx(td, 'text-right font-extrabold tabular-nums')}>{t[1]}</td>
                 <td className={td}><div className="flex flex-col items-start gap-1"><Types a={t[2]} b={t[3]} /></div></td>
-                <td className={cx(td, 'text-[13.5px]')}><div>{has(t[4]) ? t[4] : <span className="text-muted">geen item</span>}</div><div><AbilLink name={t[5]} /> <span className="text-muted">· {t[6]}</span></div></td>
+                <td className={cx(td, 'text-[13.5px]')}><div>{has(t[4]) ? t[4] : <span className="text-muted">geen item</span>}</div><div>{has(t[5]) ? <><AbilLink name={t[5]} /> <span className="text-muted">· {t[6]}</span></> : <span className="text-muted">{t[6]}</span>}</div>{has(t[11]) && <div className="mt-0.5 text-[12.5px] tabular-nums text-muted">{t[11]}</div>}</td>
                 <td className={cx(td, 'min-w-[240px]')}><MoveList list={t.slice(7, 11)} /></td>
               </tr>
             ))}
@@ -45,6 +45,7 @@ function Team({ team }) {
               </div>
             </div>
             <p className="text-[13.5px]">{has(t[4]) ? t[4] : <span className="text-muted">geen item</span>} <span className="text-muted">·</span> <AbilLink name={t[5]} /> <span className="text-muted">· {t[6]}</span></p>
+            {has(t[11]) && <p className="-mt-1.5 text-[12.5px] tabular-nums text-muted">{t[11]}</p>}
             <MoveList list={t.slice(7, 11)} />
           </Card>
         ))}
@@ -109,14 +110,16 @@ export function TrainerTeam({ rows }) {
     </div>
   )
 }
-export function TrainerCard({ rows }) {
+export function TrainerCard({ rows, level = 3 }) {
+  const H = `h${level}`
   const f = rows[0]
   return (
     <Card className="overflow-hidden">
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-soft px-3.5 py-2.5">
-        <h3 className="text-[1.125rem] font-extrabold">{f[2]}</h3>
+        <H className="text-[1.125rem] font-extrabold">{f[2]}</H>
         <span className="flex flex-wrap gap-1.5">
           {f[3] === 'Gym' && <Pill tone="y">Gymtrainer</Pill>}{f[3] === 'Verhaal' && <Pill tone="b">Verhaal</Pill>}
+          {has(f[12]) && f[12].split(' · ').map(n => <Pill key={n}>{n}</Pill>)}
           <Pill>{f[1]}</Pill><BadgePill b={f[0]} />
         </span>
       </header>
@@ -125,22 +128,42 @@ export function TrainerCard({ rows }) {
   )
 }
 
+/* Eerste gevecht of postgame: twee segmenten, het gekozen segment krijgt de lijnkleur van de halte. */
+function Ronde({ g, p, ronde, set }) {
+  const tweede = p.kind === 'gym' ? 'Rematch' : 'Ronde 2'
+  const line = p.kind === 'gym' ? 'var(--line-route)' : 'var(--line-naslag)'
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div role="group" aria-label="Welk gevecht" className="inline-flex rounded-lg border-[1.5px] border-[var(--field-line)] bg-card p-0.5">
+        {['Eerste gevecht', tweede].map((l, i) => (
+          <button key={l} type="button" aria-pressed={ronde === i} onClick={() => set({ ronde: i })}
+            className={cx('press rounded-md px-3.5 py-1.5 text-[14.5px] font-semibold', ronde === i ? 'bg-enamel text-enamel-ink' : 'text-muted hover:text-ink')}
+            style={ronde === i ? { boxShadow: `inset 0 0 0 2px ${line}` } : undefined}>{l}</button>
+        ))}
+      </div>
+      {ronde === 1 && <p className="text-[14.5px] text-muted">{g.rematchSub}</p>}
+    </div>
+  )
+}
+
 export default function Gyms() {
   const { D, dexMap } = useData()
-  const [f, set] = useFilters('gym', { sel: 0 })
+  const [f, set] = useFilters('gym', { sel: 0, ronde: 0 })
   const gs = D.gyms.map(parseGym)
   const p = gs[f.sel], g = D.gyms[f.sel]
-  const reward = g.team.find(isReward)
+  const later = f.ronde === 1 && g.rematch
+  const reward = later ? null : g.team.find(isReward)
   const gymLoc = p.city + ' – Gym'
   const tr = p.kind === 'gym' ? D.trainers.filter(r => r[1] === gymLoc) : []
   const byT = []; let k = ''
-  tr.forEach(r => { if (r[2] !== k) { byT.push([]); k = r[2] } byT[byT.length - 1].push(r) })
-  const items = p.kind === 'gym' ? D.items.filter(r => r[1] === gymLoc) : []
+  tr.forEach(r => { if (r[11] !== k) { byT.push([]); k = r[11] } byT[byT.length - 1].push(r) })
+  const items = p.kind === 'gym' ? D.items.filter(r => r[1] === gymLoc && r[4] !== 'Postgame-beloning') : []
+  const postStarter = later && p.kind === 'gym' ? D.items.find(r => r[1] === gymLoc && r[4] === 'Postgame-beloning') : null
   const tms = p.kind === 'gym' ? D.tms.filter(r => String(r[7]).startsWith(gymLoc)) : []
   const role = p.kind === 'gym' ? `Gymleider van ${p.city}` : p.kind === 'e4' ? `Elite Four, lid ${p.n}` : 'Champion'
   return (
     <>
-      <PageHead title="Gyms & League" text="Volledige teams in volgorde. Alle Pokémon hebben 31 IV's en EV's passend bij hun rol. Kies een Pokémon, move of ability voor details." />
+      <PageHead title="Gyms & League" text="Volledige teams in volgorde, met de IV's en EV's van elke Pokémon. Na de Champion kun je iedereen opnieuw uitdagen. Kies een Pokémon, move of ability voor details." />
       <Picker gs={gs} sel={f.sel} set={set} />
       <Card className="mb-5 flex items-center gap-4 p-3.5 sm:gap-6 sm:p-5">
         <div className="grid size-[88px] shrink-0 place-items-center rounded-xl bg-soft sm:size-[136px]"><TrainerSprite name={p.leader} size={128} className="max-sm:!size-20" /></div>
@@ -153,7 +176,13 @@ export default function Gyms() {
           </div>
         </div>
       </Card>
-      <Team team={g.team} />
+      {g.rematch && <Ronde g={g} p={p} ronde={later ? 1 : 0} set={set} />}
+      <Team team={later ? g.rematch : g.team} />
+      {postStarter && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-enamel px-4 py-3 text-enamel-ink">
+          <b className="text-sign">Eerste rematchwinst</b><span className="flex items-center gap-2"><MonSprite name={postStarter[2]} size={32} /><Mon name={postStarter[2]} className="!text-enamel-ink" /> (Lv. {postStarter[3]})</span>
+        </div>
+      )}
       {reward && (
         <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-enamel px-4 py-3 text-enamel-ink">
           <b className="text-sign">Na de badge</b><span>{reward[1].replace(/\s+/g, ' ')}</span>
