@@ -44,7 +44,7 @@ function Team({ team }) {
                 <div className="mt-1"><Types a={t[2]} b={t[3]} /></div>
               </div>
             </div>
-            <p className="text-[13.5px]">{has(t[4]) ? t[4] : <span className="text-muted">geen item</span>} <span className="text-muted">·</span> <AbilLink name={t[5]} /> <span className="text-muted">· {t[6]}</span></p>
+            <p className="text-[13.5px]">{has(t[4]) ? t[4] : <span className="text-muted">geen item</span>}{has(t[5]) && <> <span className="text-muted">·</span> <AbilLink name={t[5]} /></>} <span className="text-muted">· {t[6]}</span></p>
             {has(t[11]) && <p className="-mt-1.5 text-[12.5px] tabular-nums text-muted">{t[11]}</p>}
             <MoveList list={t.slice(7, 11)} />
           </Card>
@@ -188,13 +188,13 @@ export default function Gyms() {
           <b className="text-sign">Na de badge</b><span>{reward[1].replace(/\s+/g, ' ')}</span>
         </div>
       )}
-      {p.kind === 'gym' && (items.length > 0 || tms.length > 0) && (
+      {p.kind === 'gym' && !later && (items.length > 0 || tms.length > 0) && (
         <>
           <Section title="Beloningen" text="Na de badge kies je er één." />
           <Card className="max-w-2xl overflow-hidden">
             <table className="w-full border-collapse text-[14.5px]"><tbody>
               {items.map((r, i) => (
-                <tr key={'i' + i}><td className="border-b border-line px-3 py-2 font-semibold">{dexMap.has(r[2]) ? <span className="flex items-center gap-2"><MonSprite name={r[2]} size={32} /><Mon name={r[2]} /></span> : r[2]}</td><td className="border-b border-line px-3 py-2 text-right tabular-nums">{r[3] > 1 ? '×' + r[3] : ''}</td><td className="border-b border-line px-3 py-2 text-[13.5px] text-muted">{r[4]}</td></tr>
+                <tr key={'i' + i}><td className="border-b border-line px-3 py-2 font-semibold">{dexMap.has(r[2]) ? <span className="flex items-center gap-2"><MonSprite name={r[2]} size={32} /><Mon name={r[2]} /></span> : r[2]}</td><td className="border-b border-line px-3 py-2 text-right tabular-nums">{dexMap.has(r[2]) ? 'Lv ' + r[3] : r[3] > 1 ? '×' + r[3] : ''}</td><td className="border-b border-line px-3 py-2 text-[13.5px] text-muted">{r[4]}</td></tr>
               ))}
               {tms.map((r, i) => (
                 <tr key={'t' + i}><td className="border-b border-line px-3 py-2"><span className="mr-2 font-extrabold">{r[0]}</span><Move name={r[1]} /></td><td className="border-b border-line px-3 py-2" /><td className="border-b border-line px-3 py-2 text-[13.5px] text-muted">{String(r[7]).replace(gymLoc, '').replace(/[()]/g, '').trim()}</td></tr>

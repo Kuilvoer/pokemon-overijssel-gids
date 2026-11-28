@@ -1,5 +1,5 @@
 import { presetFilters, useData } from '../store.jsx'
-import { BadgePill, Card, Empty, Mon, MonSprite, PageHead, Section, Station, cx } from '../ui.jsx'
+import { Card, Empty, Mon, MonSprite, PageHead, Section, Station, cx } from '../ui.jsx'
 import { TrainerCard, parseGym } from './Gyms.jsx'
 
 const naarGym = (sel, ronde) => { presetFilters('gym', { sel, ronde }); location.hash = 'gyms' }
@@ -11,6 +11,9 @@ function trainersOp(D, loc) {
   D.trainers.filter(r => r[1] === loc).forEach(r => { if (r[11] !== k) { g.push([]); k = r[11] } g[g.length - 1].push(r) })
   return g
 }
+
+/* Zelfde naam meerdere keren (drie Betonwerkers) → één naam met aantal. */
+const telNamen = groepen => [...groepen.reduce((m, rows) => m.set(rows[0][2], (m.get(rows[0][2]) || 0) + 1), new Map())]
 
 /* De vogelquest als lijn: elke vogel een halte met het aantal badges waarna hij open is. */
 function Vogels() {
@@ -29,7 +32,7 @@ function Vogels() {
           const tr = trainersOp(D, loc)
           return (
             <li key={loc} className="relative flex flex-col">
-              <span aria-hidden className={cx('absolute top-[21px] h-1.5 max-md:hidden', i === 0 ? 'left-1/2 right-0' : i === vogels.length - 1 ? 'left-0 right-1/2' : 'inset-x-0')} style={{ background: 'var(--line-route)' }} />
+              <span aria-hidden className={cx('absolute top-[21px] h-1.5 max-md:hidden', i === 0 ? 'left-1/2 -right-[7px]' : i === vogels.length - 1 ? '-left-[7px] right-1/2' : '-inset-x-[7px]')} style={{ background: 'var(--line-route)' }} />
               <div className="relative flex justify-center pb-3 max-md:justify-start"><Station size={48}>{r[0]}</Station></div>
               <Card className="flex flex-1 flex-col gap-3 p-4">
                 <div className="flex items-center gap-3">
@@ -42,8 +45,8 @@ function Vogels() {
                 </div>
                 <p className="text-[15px]">{x.plekken[loc]}</p>
                 {tr.length > 0 && (
-                  <p className="mt-auto text-[14px] text-muted">Onderweg: {tr.map((rows, j) => (
-                    <span key={rows[0][11]}>{j > 0 && ', '}<button type="button" onClick={() => naarTrainers(loc)} className="font-semibold text-ink underline decoration-line underline-offset-[3px] hover:decoration-knoop">{rows[0][2]}</button></span>
+                  <p className="mt-auto text-[14px] text-muted">Onderweg: {telNamen(tr).map(([naam, n], j) => (
+                    <span key={naam}>{j > 0 && ', '}<button type="button" onClick={() => naarTrainers(loc)} className="font-semibold text-ink underline decoration-line underline-offset-[3px] hover:decoration-knoop">{naam}</button>{n > 1 && <span className="tabular-nums"> ({n}×)</span>}</span>
                   ))}</p>
                 )}
               </Card>
@@ -72,14 +75,13 @@ function Zorin() {
   return (
     <>
       <Section title={x.titel} text={x.tekst} />
-      <div className="grid items-start gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))]">
+      {beloning && (
+        <div className="mb-3.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-enamel px-4 py-3 text-enamel-ink">
+          <b className="text-sign">Beloning</b><span>{beloning[2]}. <span className="text-enamel-muted">{beloning[5]}</span></span>
+        </div>
+      )}
+      <div className="flex flex-col gap-3.5">
         {tr.length ? tr.map(rows => <TrainerCard key={rows[0][11]} rows={rows} />) : <Empty>Geen trainer gevonden.</Empty>}
-        {beloning && (
-          <Card className="flex items-center gap-3 p-4">
-            <BadgePill b={beloning[0]} />
-            <p className="text-[15px]"><b>Beloning: {beloning[2]}</b> <span className="text-muted">· {beloning[5]}</span></p>
-          </Card>
-        )}
       </div>
     </>
   )
@@ -96,14 +98,15 @@ function Postgame() {
   const th = 'whitespace-nowrap border-b border-line bg-soft px-3 py-2 text-left text-[13px] font-semibold'
   const td = 'border-b border-line px-3 py-2 align-middle'
   const rij = ({ g, sel, p }) => {
-    const s = p.kind === 'gym' ? starter(p.city) : null
+    const s = p.kind === 'gym' ? starter(p.city) || null : undefined
     const lv = (g.rematchSub.match(/Lv [\d-]+/) || [''])[0]
     return (
       <tr key={sel} className="[&:last-child>td]:border-b-0">
-        <td className={td}><button type="button" onClick={() => naarGym(sel, 1)} className="flex items-center gap-2.5 text-left font-semibold underline decoration-line underline-offset-[3px] hover:decoration-knoop">
-          <Station line={p.kind === 'gym' ? 'route' : 'league'} size={30}>{p.kind === 'gym' ? p.n : p.kind === 'e4' ? 'E' + p.n : 'C'}</Station>{p.leader}</button></td>
-        <td className={cx(td, 'whitespace-nowrap tabular-nums')}>{lv}</td>
-        <td className={td}>{s ? <span className="flex items-center gap-2"><MonSprite name={s[2]} size={32} /><Mon name={s[2]} /></span> : <span className="text-muted">—</span>}</td>
+        <td className={td}><button type="button" onClick={() => naarGym(sel, 1)} className="flex items-center gap-2.5 text-left">
+          <Station line={p.kind === 'gym' ? 'route' : 'league'} size={30}>{p.kind === 'gym' ? p.n : p.kind === 'e4' ? 'E' + p.n : 'C'}</Station>
+          <span><span className="font-semibold underline decoration-line underline-offset-[3px] hover:decoration-knoop">{p.leader}</span><span className="block text-[13px] tabular-nums text-muted sm:hidden">{lv}</span></span></button></td>
+        <td className={cx(td, 'whitespace-nowrap tabular-nums max-sm:hidden')}>{lv}</td>
+        {s !== undefined && <td className={td}>{s ? <span className="flex items-center gap-2"><MonSprite name={s[2]} size={32} /><Mon name={s[2]} /></span> : <span className="text-muted">—</span>}</td>}
       </tr>
     )
   }
@@ -113,14 +116,14 @@ function Postgame() {
       <div className="grid items-start gap-3.5 lg:grid-cols-2">
         <Card className="overflow-hidden">
           <table className="w-full border-collapse text-[14.5px]">
-            <thead><tr><th className={th}>Gymleider</th><th className={th}>Rematch</th><th className={th}>Eerste winst</th></tr></thead>
+            <thead><tr><th className={th}>Gymleider</th><th className={cx(th, 'max-sm:hidden')}>Rematch</th><th className={th}>Eerste winst</th></tr></thead>
             <tbody>{gs.filter(o => o.p.kind === 'gym').map(rij)}</tbody>
           </table>
         </Card>
         <div className="flex flex-col gap-3.5">
           <Card className="overflow-hidden">
             <table className="w-full border-collapse text-[14.5px]">
-              <thead><tr><th className={th}>League</th><th className={th}>Ronde 2</th><th className={th} /></tr></thead>
+              <thead><tr><th className={th}>League</th><th className={cx(th, 'max-sm:hidden')}>Ronde 2</th></tr></thead>
               <tbody>{gs.filter(o => o.p.kind !== 'gym').map(rij)}</tbody>
             </table>
           </Card>

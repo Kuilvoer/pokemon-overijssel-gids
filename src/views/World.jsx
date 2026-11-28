@@ -66,7 +66,7 @@ export function Items() {
     (!f.h || (f.h === 'Gymbeloning' ? /^Gymbeloning|gymleider/.test(r[4]) : String(r[4]).startsWith(f.h))) && (!q || norm(r[1] + r[2] + (r[5] || '')).includes(q)))
   const cols = [
     { h: 'Item', v: r => r[2], r: r => (dexMap.has(r[2]) ? <span className="flex items-center gap-2"><MonSprite name={r[2]} size={32} /><Mon name={r[2]} /></span> : <b>{r[2]}</b>), m: 'head' },
-    { h: 'Aantal', v: r => r[3], n: true },
+    { h: 'Aantal', v: r => r[3], n: true, r: r => (dexMap.has(r[2]) ? 'Lv ' + r[3] : r[3]) },
     { h: 'Locatie', v: r => r[1] },
     { h: 'Hoe', v: r => r[4] || '', c: 'text-[13.5px] text-muted' },
     { h: 'Badges', v: r => r[0], n: true, r: r => <BadgePill b={r[0]} />, m: 'head' },
