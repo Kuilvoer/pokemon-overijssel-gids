@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Lettertypen, zelf gehost: Atkinson Hyperlegible Next (variabel, 200–800) voor alles,
+   Pixelify Sans alleen voor het merk. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("./assets/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("./assets/fonts/atkinson-hyperlegible-next-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Pixelify Sans"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("./assets/fonts/pixelify-sans-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F;
+}
+@font-face {
+  font-family: "Pixelify Sans"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("./assets/fonts/pixelify-sans-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+1E00-1E9F;
+}
+
+/* De lijnenkaart · variant Rivier.
+   Shell: diep rivierblauw email. Inhoud: koel porselein. Drie lijnen: Route (koraal),
+   Wereld (turquoise), Naslag (geel). */
+:root {
+  --enamel: #0f2d3f; --enamel-2: #174258; --enamel-line: #24566f; --enamel-ink: #e6f2f5; --enamel-muted: #93b8c9;
+  --line-route: #d9534f; --line-wereld: #1fa3b3; --line-naslag: #ffcb05;
+  --paper: #f2f7f8; --card: #ffffff; --soft: #e2eef0; --line: #d0e1e4;
+  --ink: #0d2633; --muted: #4b6470;
+  --knoop: #0b7285;      /* interactie-accent (links, actieve randen) */
+  --sign: #ffcb05;       /* Pokémon-geel: League, focus */
+  --water: #0e7490;      /* water / kansbalken, uit de Wereld-lijn */
+  --brick: #b8322e;      /* koraal als tekst */
+  --focus: #0b7285;
+  --tint: 34%;           /* typekleur in koppen */
+  color-scheme: light;
+}
+.dark {
+  --enamel: #0a2230; --enamel-2: #133547; --enamel-line: #21495c;
+  --line-route: #ef6b66; --line-wereld: #3cc6d4;
+  --paper: #081b26; --card: #0f2c3b; --soft: #163a4c; --line: #21495c;
+  --ink: #e6f2f5; --muted: #9dbcc8;
+  --knoop: #3cc6d4; --water: #5fd0dc; --brick: #ef6b66; --focus: #ffcb05; --tint: 20%;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --font-display: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-knoop: var(--knoop);
+  --color-sign: var(--sign);
+  --color-water: var(--water);
+  --color-brick: var(--brick);
+  --color-enamel: var(--enamel);
+  --color-enamel-2: var(--enamel-2);
+  --color-enamel-line: var(--enamel-line);
+  --color-enamel-ink: var(--enamel-ink);
+  --color-enamel-muted: var(--enamel-muted);
+  --color-route: var(--line-route);
+  --color-wereld: var(--line-wereld);
+  --color-naslag: var(--line-naslag);
+}
+
+html { background: var(--paper); scrollbar-color: var(--line) transparent; }
+body { @apply bg-paper font-sans text-ink antialiased; font-variant-numeric: tabular-nums; }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.01em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--sign); color: #0d2633; }
+input { caret-color: var(--knoop); }
+a { text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Station: een ring op een lijn. --c is de lijnkleur. */
+/* Station: transitie alleen op de vulling als hij gekozen wordt. */
+.station {
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  @apply relative z-10 inline-grid shrink-0 place-items-center rounded-full bg-card font-extrabold leading-none text-ink;
+  border: 6px solid var(--c, var(--line-route));
+}
+/* Overstapcirkel (League, gekozen station): gevuld, geel op email. */
+.station.overstap { background: var(--enamel); color: var(--sign); border-color: var(--enamel); box-shadow: 0 0 0 4px var(--c, var(--line-route)); }
+.dark .station.overstap { background: var(--enamel-2); color: var(--sign); border-color: var(--enamel-2); }
+.station.league { border-color: var(--line-naslag); }
+
+/* Pixel-art: nooit gladstrijken. */
+.pixel { image-rendering: pixelated; }
+
+/* Lijnenkaart in de rail: verticale lijn achter de haltes. */
+.lijn::before { content: ""; position: absolute; left: 15px; top: 16px; bottom: 16px; width: 6px; border-radius: 3px; background: var(--c); }
+.halte { position: relative; z-index: 1; flex-shrink: 0; width: 16px; height: 16px; margin-left: 6px; border-radius: 50%; background: var(--enamel); border: 3px solid var(--c); }
+[aria-current="page"] > .halte { background: #fff; border-color: #fff; box-shadow: 0 0 0 3px var(--c); }
+
+/* Beweging (fase 4): alleen micro-interacties met een doel. De reduced-motion-regel bovenaan zet alles uit. */
+.press { transition: scale 120ms var(--ease-out), background-color 150ms, border-color 150ms, color 150ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .press:active { scale: 0.97; }
+  .press-soft:active { scale: 0.985; transition-duration: 100ms; }
+}
+/* Zoekresultaten: één keer bij openen, vanaf het zoekveld. Niet bij elke toetsaanslag. */
+.pop { transform-origin: top center; animation: pop 140ms var(--ease-out); }
+@keyframes pop { from { opacity: 0; scale: 0.98; translate: 0 -4px; } }
+/* Paginawissel: alleen dekking, zodat tabellen niet bewegen. */
+.view-in { animation: view-in 160ms var(--ease-out); }
+@keyframes view-in { from { opacity: 0; } }

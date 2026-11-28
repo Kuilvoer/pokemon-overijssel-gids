@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.gba
+*:Zone.Identifier
+.claude/settings.local.json
+.playwright-mcp/
+.impeccable/
+__pycache__/
