@@ -256,7 +256,7 @@ def main():
     names_manifest = {r[1]: f"{r[0]}.png" for r in data["dex"]}
     used = set()
     for g in data["gyms"]:
-        used.update(r[0] for r in g["team"] if isinstance(r[1], int))
+        used.update(r[0] for r in g["team"] + g.get("rematch", []) if isinstance(r[1], int))
     used.update(r[4] for r in data["trainers"] if r[4])
     used.update(r[3] for r in data["wild"] if r[3])
     extra = 0
