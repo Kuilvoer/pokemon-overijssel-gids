@@ -1,4 +1,4 @@
-"""Elke Pokémon die de gids toont (Pokédex, gymteams incl. rematch, trainers, wild, cadeaus) heeft een sprite."""
+"""Elke leider en elke Pokémon die de gids toont (Pokédex, gymteams incl. rematch, trainers, wild, cadeaus) heeft een sprite."""
 import json
 import unittest
 from pathlib import Path
@@ -24,6 +24,13 @@ class Sprites(unittest.TestCase):
         D = json.loads((PUB / "data.json").read_text(encoding="utf-8"))
         names = json.loads((PUB / "sprites" / "names.json").read_text(encoding="utf-8"))
         zonder = sorted(n for n in getoonde_pokemon(D) if n not in names or not (PUB / "sprites" / names[n]).exists())
+        self.assertEqual(zonder, [])
+
+    def test_elke_leider_heeft_sprite(self):
+        D = json.loads((PUB / "data.json").read_text(encoding="utf-8"))
+        t = json.loads((PUB / "sprites" / "trainers" / "manifest.json").read_text(encoding="utf-8"))
+        leiders = {g["title"].split(" · ")[1] for g in D["gyms"]}
+        zonder = sorted(n for n in leiders if n not in t or not (PUB / "sprites" / "trainers" / t[n]).exists())
         self.assertEqual(zonder, [])
 
 

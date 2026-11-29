@@ -44,12 +44,14 @@ export const Types = ({ a, b, compact }) => (
 export function Sprite({ nr, name, a, b, size = 56, className, file: forced }) {
   const { sprites } = useData()
   const file = forced || sprites?.[nr]
-  const [bad, setBad] = useState(false)
+  /* Fout onthouden per bestand: React hergebruikt dit component bij een ander team, een booleaanse vlag bleef dan hangen. */
+  const [badFile, setBad] = useState(null)
+  const bad = badFile === file
   const c1 = tyc(a), c2 = has(b) ? tyc(b) : c1
   const I = TI[a] || LuCircle
   const box = { width: size, height: size }
   if (file && !bad) {
-    return <img src={BASE + 'sprites/' + file} alt={name} width={size} height={size} loading="lazy" onError={() => setBad(true)}
+    return <img src={BASE + 'sprites/' + file} alt={name} width={size} height={size} loading="lazy" onError={() => setBad(file)}
       className={cx('pixel shrink-0 object-contain', className)} style={box} />
   }
   return (
@@ -73,10 +75,11 @@ export function MonSprite({ name, size = 40, className, a, b }) {
 /* Gymleider, Elite Four of Champion, uit de ROM (sprites/trainers). */
 export function TrainerSprite({ name, size = 128, className }) {
   const { trainerSprites } = useData()
-  const [bad, setBad] = useState(false)
   const file = trainerSprites?.[name]
+  const [badFile, setBad] = useState(null)
+  const bad = badFile === file
   if (!file || bad) return <span aria-hidden className={cx('inline-block shrink-0 rounded-lg bg-soft', className)} style={{ width: size, height: size }} />
-  return <img src={BASE + 'sprites/trainers/' + file} alt={name} width={size} height={size} onError={() => setBad(true)}
+  return <img src={BASE + 'sprites/trainers/' + file} alt={name} width={size} height={size} onError={() => setBad(file)}
     className={cx('pixel shrink-0 object-contain', className)} style={{ width: size, height: size }} />
 }
 
