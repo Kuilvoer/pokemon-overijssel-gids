@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { has, useData, useFilters } from '../store.jsx'
 import { AbilLink, BadgePill, Card, Mon, MoveList, Move, MonSprite, Pill, Section, PageHead, Station, TrainerSprite, Types, useWide, cx } from '../ui.jsx'
 
@@ -10,6 +11,8 @@ export function parseGym(g) {
 const label = p => (p.kind === 'gym' ? p.n : p.kind === 'e4' ? 'E' + p.n : 'C')
 
 const isReward = t => t[0] === 'Na de badge'
+/* "252 Spe" niet over twee regels breken: vaste spatie tussen getal en stat. */
+const spread = s => s.replace(/(\d+) (\w+)/g, '$1\u00a0$2')
 
 /* Team: tabel op brede schermen, kaarten op mobiel. */
 function Team({ team }) {
@@ -27,7 +30,7 @@ function Team({ team }) {
                 <td className={td}><div className="flex items-center gap-2.5"><MonSprite name={t[0]} a={t[2]} b={t[3]} size={48} /><Mon name={t[0]} /></div></td>
                 <td className={cx(td, 'text-right font-extrabold tabular-nums')}>{t[1]}</td>
                 <td className={td}><div className="flex flex-col items-start gap-1"><Types a={t[2]} b={t[3]} /></div></td>
-                <td className={cx(td, 'text-[13.5px]')}><div>{has(t[4]) ? t[4] : <span className="text-muted">geen item</span>}</div><div>{has(t[5]) ? <><AbilLink name={t[5]} /> <span className="text-muted">· {t[6]}</span></> : <span className="text-muted">{t[6]}</span>}</div>{has(t[11]) && <div className="mt-0.5 text-[12.5px] tabular-nums text-muted">{t[11]}</div>}</td>
+                <td className={cx(td, 'text-[13.5px]')}><div>{has(t[4]) ? t[4] : <span className="text-muted">geen item</span>}</div><div>{has(t[5]) ? <><AbilLink name={t[5]} /> <span className="text-muted">· {t[6]}</span></> : <span className="text-muted">{t[6]}</span>}</div>{has(t[11]) && <div className="mt-0.5 text-[12.5px] tabular-nums text-muted">{spread(t[11])}</div>}</td>
                 <td className={cx(td, 'min-w-[240px]')}><MoveList list={t.slice(7, 11)} /></td>
               </tr>
             ))}
@@ -45,7 +48,7 @@ function Team({ team }) {
               </div>
             </div>
             <p className="text-[13.5px]">{has(t[4]) ? t[4] : <span className="text-muted">geen item</span>}{has(t[5]) && <> <span className="text-muted">·</span> <AbilLink name={t[5]} /></>} <span className="text-muted">· {t[6]}</span></p>
-            {has(t[11]) && <p className="-mt-1.5 text-[12.5px] tabular-nums text-muted">{t[11]}</p>}
+            {has(t[11]) && <p className="-mt-1.5 text-[12.5px] tabular-nums text-muted">{spread(t[11])}</p>}
             <MoveList list={t.slice(7, 11)} />
           </Card>
         ))}
@@ -77,6 +80,8 @@ function Picker({ gs, sel, set }) {
 
 export function TrainerTeam({ rows }) {
   const wide = useWide()
+  /* Kolommen Item en Ability alleen als iemand in het team er een heeft; anders vallen de moves uit de kaart. */
+  const item = rows.some(r => has(r[8])), abil = rows.some(r => has(r[9]))
   if (!wide) return (
     <ul className="m-0 list-none divide-y divide-line p-0">
       {rows.map((r, i) => (
@@ -93,16 +98,16 @@ export function TrainerTeam({ rows }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">
-        <thead><tr>{['Pokémon', 'Lv', 'Type', 'Item', 'Ability', 'Moves'].map((h, i) => <th key={h} className={cx('whitespace-nowrap border-b border-line bg-soft/60 px-3 py-1.5 text-[13px] font-semibold', i === 1 ? 'text-right' : 'text-left')}>{h}</th>)}</tr></thead>
+        <thead><tr>{['Pokémon', 'Lv', 'Type', item && 'Item', abil && 'Ability', 'Moves'].filter(Boolean).map(h => <th key={h} className={cx('whitespace-nowrap border-b border-line bg-soft/60 px-3 py-1.5 text-[13px] font-semibold', h === 'Lv' ? 'text-right' : 'text-left')}>{h}</th>)}</tr></thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={i} className="align-top">
               <td className="border-b border-line px-3 py-2 last:border-0"><div className="flex items-center gap-2"><MonSprite name={r[4]} size={36} /><Mon name={r[4]} /></div></td>
               <td className="border-b border-line px-3 py-2 text-right tabular-nums">{r[5]}</td>
               <td className="border-b border-line px-3 py-2"><div className="flex flex-col items-start gap-1"><Types a={r[6]} b={r[7]} /></div></td>
-              <td className="border-b border-line px-3 py-2 text-[13.5px] text-muted">{has(r[8]) ? r[8] : ''}</td>
-              <td className="border-b border-line px-3 py-2">{has(r[9]) ? <AbilLink name={r[9]} /> : ''}</td>
-              <td className="min-w-[210px] border-b border-line px-3 py-2"><MoveList list={r[10]} /></td>
+              {item && <td className="border-b border-line px-3 py-2 text-[13.5px] text-muted">{has(r[8]) ? r[8] : ''}</td>}
+              {abil && <td className="border-b border-line px-3 py-2">{has(r[9]) ? <AbilLink name={r[9]} /> : ''}</td>}
+              <td className="min-w-[150px] border-b border-line px-3 py-2"><MoveList list={r[10]} /></td>
             </tr>
           ))}
         </tbody>
@@ -146,8 +151,22 @@ function Ronde({ g, p, ronde, set }) {
   )
 }
 
+/* Eén beloning: Pokémon met sprite en level, TM/HM met de move als link, anders de itemnaam. */
+function BeloningRij({ r }) {
+  const { dexMap } = useData()
+  const tm = r[2].match(/^((?:TM|HM)\d+) – (.+)$/)
+  const td = 'border-b border-line px-3 py-2 [tr:last-child>&]:border-b-0'
+  return (
+    <tr>
+      <td className={td}>{dexMap.has(r[2]) ? <span className="flex items-center gap-2"><MonSprite name={r[2]} size={32} /><Mon name={r[2]} /></span>
+        : tm ? <span className="flex flex-wrap items-center gap-2"><b className="tabular-nums">{tm[1]}</b><Move name={tm[2]} /></span> : <b>{r[2]}</b>}</td>
+      <td className={cx(td, 'text-right tabular-nums text-muted')}>{dexMap.has(r[2]) ? 'Lv ' + r[3] : r[3] > 1 ? '×' + r[3] : ''}</td>
+    </tr>
+  )
+}
+
 export default function Gyms() {
-  const { D, dexMap } = useData()
+  const { D } = useData()
   const [f, set] = useFilters('gym', { sel: 0, ronde: 0 })
   const gs = D.gyms.map(parseGym)
   const p = gs[f.sel], g = D.gyms[f.sel]
@@ -159,7 +178,6 @@ export default function Gyms() {
   tr.forEach(r => { if (r[11] !== k) { byT.push([]); k = r[11] } byT[byT.length - 1].push(r) })
   const items = p.kind === 'gym' ? D.items.filter(r => r[1] === gymLoc && r[4] !== 'Postgame-beloning') : []
   const postStarter = later && p.kind === 'gym' ? D.items.find(r => r[1] === gymLoc && r[4] === 'Postgame-beloning') : null
-  const tms = p.kind === 'gym' ? D.tms.filter(r => String(r[7]).startsWith(gymLoc)) : []
   const role = p.kind === 'gym' ? `Gymleider van ${p.city}` : p.kind === 'e4' ? `Elite Four, lid ${p.n}` : 'Champion'
   return (
     <>
@@ -188,16 +206,16 @@ export default function Gyms() {
           <b className="text-sign">Na de badge</b><span>{reward[1].replace(/\s+/g, ' ')}</span>
         </div>
       )}
-      {p.kind === 'gym' && !later && (items.length > 0 || tms.length > 0) && (
+      {p.kind === 'gym' && !later && items.length > 0 && (
         <>
-          <Section title="Beloningen" text="Na de badge kies je er één." />
+          <Section title="Beloningen" text="Bij de badge krijg je de eerste, daarna kies je er één uit de andere drie." />
           <Card className="max-w-2xl overflow-hidden">
             <table className="w-full border-collapse text-[14.5px]"><tbody>
-              {items.map((r, i) => (
-                <tr key={'i' + i}><td className="border-b border-line px-3 py-2 font-semibold">{dexMap.has(r[2]) ? <span className="flex items-center gap-2"><MonSprite name={r[2]} size={32} /><Mon name={r[2]} /></span> : r[2]}</td><td className="border-b border-line px-3 py-2 text-right tabular-nums">{dexMap.has(r[2]) ? 'Lv ' + r[3] : r[3] > 1 ? '×' + r[3] : ''}</td><td className="border-b border-line px-3 py-2 text-[13.5px] text-muted">{r[4]}</td></tr>
-              ))}
-              {tms.map((r, i) => (
-                <tr key={'t' + i}><td className="border-b border-line px-3 py-2"><span className="mr-2 font-extrabold">{r[0]}</span><Move name={r[1]} /></td><td className="border-b border-line px-3 py-2" /><td className="border-b border-line px-3 py-2 text-[13.5px] text-muted">{String(r[7]).replace(gymLoc, '').replace(/[()]/g, '').trim()}</td></tr>
+              {[['Krijg je bij de badge', items.filter(r => !r[4].startsWith('Gymbeloning'))], ['Kies er één', items.filter(r => r[4].startsWith('Gymbeloning'))]].map(([kop, rs]) => rs.length > 0 && (
+                <Fragment key={kop}>
+                  <tr><th colSpan={2} className="border-b border-line bg-soft px-3 py-1.5 text-left text-[13px] font-semibold">{kop}</th></tr>
+                  {rs.map(r => <BeloningRij key={r[2]} r={r} />)}
+                </Fragment>
               ))}
             </tbody></table>
           </Card>

@@ -234,8 +234,8 @@ export function SortTable({ cols, rows, def }) {
         <thead>
           <tr>{cols.map((c, i) => (
             <th key={i} aria-sort={s.k === i ? (s.dir > 0 ? 'ascending' : 'descending') : 'none'}
-              className={cx('whitespace-nowrap border-b border-line bg-soft px-3 py-2 text-[13px] font-semibold', c.n ? 'text-right' : 'text-left')}>
-              <button type="button" className="inline-flex items-center gap-1 font-semibold hover:text-knoop"
+              className={cx('whitespace-nowrap border-b border-line bg-soft px-3 py-1.5 text-[13px] font-semibold', c.n ? 'text-right' : 'text-left')}>
+              <button type="button" className="inline-flex min-h-6 min-w-6 items-center gap-1 font-semibold hover:text-knoop"
                 onClick={() => setS(p => p.k === i ? { k: i, dir: -p.dir } : { k: i, dir: c.n ? -1 : 1 })}>
                 {c.h}{s.k === i && (s.dir > 0 ? <LuChevronUp aria-hidden className="size-3.5" /> : <LuChevronDown aria-hidden className="size-3.5" />)}
               </button>
