@@ -4,6 +4,8 @@ Toegestane verschillen zijn bekende fouten in die Excel (aangetoond tegen de bro
 - ternaries in de bron nam de Excel steeds als eerste tak (GEN_CHAMPIONS/GEN_7): movekracht, PP, types, prijzen
   en itembeschrijvingen; ability-beschrijvingen ontbraken;
 - regionale vormen (Deerling, Darmanitan, Cherrim, Sawsbuck) en enkele voorgangers ontbraken in de Pokédex;
+- trainerklassen staan nu zoals het spel ze noemt (Team Beton in plaats van Team Magma, Rivaal in plaats van Rival);
+- de winkel in de League-hal ontbrak;
 - nieuw in het script: eenmalige gevechten (Suicune) en een kolom met IV's/EV's bij de gymteams.
 De referentie is git-versie 3d43dd3 van public/data.json (1.0), zodat de test blijft werken na de update naar 1.1.
 
@@ -47,10 +49,13 @@ class Kalibratie10(unittest.TestCase):
         return sorted(json.dumps(r if kolommen is None else [r[i] for i in kolommen], ensure_ascii=False) for r in rijen)
 
     def test_trainers_exact(self):
-        self.assertEqual(self.multiset(self.nieuw["trainers"], range(11)), self.multiset(self.oud["trainers"]))
+        def klasse(r):
+            k = next((k for k in self.ex.KLASSE if r[2].startswith(k + " ")), None)
+            return [*r[:2], self.ex.trainer_label(k, r[2][len(k) + 1:]) if k else r[2], *r[3:]]
+        self.assertEqual(self.multiset(self.nieuw["trainers"], range(11)), self.multiset(map(klasse, self.oud["trainers"])))
 
     def test_rivaal_per_starter(self):
-        noten = {r[12] for r in self.nieuw["trainers"] if r[2] == "Rival Sem"}
+        noten = {r[12] for r in self.nieuw["trainers"] if r[2] == "Rivaal Sem"}
         self.assertEqual(noten, {"Als je Treecko koos", "Als je Torchic koos", "Als je Mudkip koos"})
 
     def test_wild_exact_plus_eenmalig(self):
@@ -72,7 +77,8 @@ class Kalibratie10(unittest.TestCase):
         self.assertEqual(self.multiset(self.nieuw["items"], range(5)), self.multiset(oud, range(5)))
 
     def test_shops_zelfde_items(self):
-        self.assertEqual(self.multiset(self.nieuw["shops"], range(3)), self.multiset(self.oud["shops"], range(3)))
+        nieuw = [r for r in self.nieuw["shops"] if not r[1].startswith("Pokémon League")]
+        self.assertEqual(self.multiset(nieuw, range(3)), self.multiset(self.oud["shops"], range(3)))
 
     def test_dex_oud_is_deelverzameling(self):
         nieuw = {r[1]: r for r in self.nieuw["dex"]}

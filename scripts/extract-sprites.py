@@ -58,6 +58,11 @@ def slug(s):
 # --- gymleiders uit data.json ------------------------------------------------
 # Trainerklassen zoals in Emerald (constants/trainers.h).
 ROLE_CLASS = {"leader": 0x20, "elite": 0x1F, "champion": 0x26}
+# Verhaalfiguren en geheime trainers met een eigen plaatje: gidsnaam -> (naam in de ROM, trainerklasse).
+FIGUREN = {"Lotte": ("LOTTE", 0x32), "Sem": ("SEM", 0x32), "Gerard": ("GERARD", 0x0A), "Niek": ("NIEK", 0x4B),
+           "Big Zorin": ("BIG ZORIN", 0x07), "Kees": ("KEES", 0x31), "Tamara": ("TAMARA", 0x31),
+           "Van Asfalt": ("VAN ASFALT", 0x35), "Team Beton": ("BETON", 0x09),
+           "Bauke": ("BAUKE", 0x0A), "Jonkheer": ("JONKHEER", 0x1E)}
 # Namen die in de ROM anders (korter) staan dan in de gids.
 ALIASES = {"de burgemeester": "BURGVADER"}
 
@@ -182,6 +187,18 @@ def find_trainer(rom, leader, role):
     return hits[0][1], hits[0][2]
 
 
+def find_figuur(rom, naam, klasse):
+    """Plaatje van een trainer met deze volledige naam en klasse. Komt hij vaker voor (Sem als partner heeft een
+    standaardplaatje), dan wint het hoogste nummer: de eigen plaatjes staan achteraan in de tabel."""
+    pat, pics = encode(naam) + b"\xff", set()
+    i = rom.b.find(pat)
+    while i != -1:
+        if rom.b[i - 5] == klasse:
+            pics.add(rom.b[i - 1])
+        i = rom.b.find(pat, i + 1)
+    return max(pics) if pics else None
+
+
 def to_png(rom, img_ptr, pal_ptr):
     from PIL import Image
     raw = rom.image(img_ptr)[:2048]  # eerste frame van 64x64
@@ -210,7 +227,7 @@ def contact_sheet(items, path, cols=10, scale=2):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--rom", default=os.path.join(ROOT, "Pokemon Overijssel 1.0 beta.gba"))
+    ap.add_argument("--rom", default=os.path.join(ROOT, "Pokemon Overijssel 2.0.gba"))
     ap.add_argument("--data", default=os.path.join(ROOT, "public", "data.json"))
     ap.add_argument("--out", default=os.path.join(ROOT, "public", "sprites"))
     ap.add_argument("--sheet", help="schrijf een contactsheet (PNG) van een steekproef + alle leiders")
@@ -259,6 +276,7 @@ def main():
         used.update(r[0] for r in g["team"] + g.get("rematch", []) if isinstance(r[1], int))
     used.update(r[4] for r in data["trainers"] if r[4])
     used.update(r[3] for r in data["wild"] if r[3])
+    used.update(t[0] for p in data["extra"].get("duo", {}).get("partners", []) for t in p["team"])
     extra = 0
     for name in sorted(used):
         if norm(name) in dex_names:
@@ -289,11 +307,21 @@ def main():
         fname = f"{slug(leader)}.png"
         im.save(os.path.join(out_abs, "trainers", fname), optimize=True)
         leaders.append((leader, im))
+    n_leiders = len(leaders)
+    for figuur, (naam, klasse) in FIGUREN.items():
+        pic = find_figuur(rom, naam, klasse)
+        if pic is None:
+            problems.append(f"Figuur {figuur}: niet gevonden in de ROM")
+            continue
+        fi = rom.ptr(rom.u32(table + pic * 8))
+        im = to_png(rom, rom.u32(fi), rom.u32(fi + 4))
+        im.save(os.path.join(out_abs, "trainers", f"{slug(figuur)}.png"), optimize=True)
+        leaders.append((figuur, im))
     with open(os.path.join(out_abs, "trainers", "manifest.json"), "w", encoding="utf-8") as f:
         json.dump({name: f"{slug(name)}.png" for name, _ in leaders}, f, ensure_ascii=False)
 
     print(f"{written}/{len(data['dex'])} Pokédex-sprites + {extra} extra uit teams/wild, "
-          f"{len(leaders)}/{len(data['gyms'])} leiders → {out_abs}")
+          f"{n_leiders}/{len(data['gyms'])} leiders, {len(leaders) - n_leiders}/{len(FIGUREN)} figuren → {out_abs}")
     for p in problems:
         print("  let op:", p)
     if args.sheet:

@@ -16,6 +16,7 @@ def getoonde_pokemon(D):
     namen.update(r[4] for r in D["trainers"] if r[4])
     namen.update(r[3] for r in D["wild"] if r[3])
     namen.update(r[2] for r in D["items"] if r[2] in dex)
+    namen.update(t[0] for p in D["extra"].get("duo", {}).get("partners", []) for t in p["team"])
     return namen
 
 
@@ -32,6 +33,11 @@ class Sprites(unittest.TestCase):
         leiders = {g["title"].split(" · ")[1] for g in D["gyms"]}
         zonder = sorted(n for n in leiders if n not in t or not (PUB / "sprites" / "trainers" / t[n]).exists())
         self.assertEqual(zonder, [])
+
+    def test_hoofdpersonen_hebben_sprite(self):
+        t = json.loads((PUB / "sprites" / "trainers" / "manifest.json").read_text(encoding="utf-8"))
+        for n in ("Lotte", "Sem", "Gerard", "Niek", "Big Zorin", "Kees", "Tamara", "Van Asfalt", "Team Beton"):
+            self.assertTrue(n in t and (PUB / "sprites" / "trainers" / t[n]).exists(), n)
 
 
 if __name__ == "__main__":

@@ -266,7 +266,8 @@ def parse_party(tekst):
         kop, *mons = re.split(r"\n\s*\n", m.group(2).strip())
         attr = dict(re.findall(r"^([\w ]+?):\s*(.*)$", kop, re.M))
         t = {"name": attr.get("Name", ""), "class": attr.get("Class", ""),
-             "double": attr.get("Double Battle", "No").strip() == "Yes", "mons": []}
+             "double": attr.get("Double Battle", "No").strip() == "Yes",
+             "half": attr.get("Multi Party", "").strip() == "Half", "mons": []}
         for blok in mons:
             regels = [r.strip() for r in blok.strip().splitlines() if r.strip() and not r.strip().startswith("//")]
             if not regels:

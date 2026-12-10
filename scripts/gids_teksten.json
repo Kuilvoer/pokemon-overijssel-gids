@@ -1,20 +1,32 @@
 {
  "inhoud": [
   [
-   "Gyms & League",
-   "Teams van alle 8 gymleiders, de Elite Four en de Champion, met beloningen"
+   "Stappenplan",
+   "Elke stap van Hoonhorst tot de League, met level cap en wat er daarna opengaat"
   ],
   [
-   "Extra's",
-   "De weervogels van Salland, Big Zorin, de postgame en de startopties"
+   "Gyms & League",
+   "Teams van alle 8 gymleiders, de Elite Four en de Champion, met beloningen en puzzeltips"
   ],
   [
    "Trainers",
    "Alle andere trainers per locatie, met items en moves"
   ],
   [
+   "Extra's",
+   "De Waddeneilanden, cafés, duogevechten, Big Zorin, Niek, de Peperbus en Kasteel Rechteren"
+  ],
+  [
+   "Na de League",
+   "Rematches, Mega Evolutie en de slotbaas"
+  ],
+  [
    "Wilde Pokémon",
    "Gras, surfen en vissen per locatie, met levels en kansen"
+  ],
+  [
+   "Bijzondere Pokémon",
+   "Legendarische en andere Pokémon op een vaste plek"
   ],
   [
    "Items",
@@ -61,15 +73,27 @@
   ],
   [
    "Exp. Share",
-   "Krijg je van Teun in Hoonhorst (na het gevecht). Ben je al verder? Praat nog eens met Teun."
+   "Krijg je van Teun in Hoonhorst (na het gevecht). Ben je al verder? Praat nog eens met Teun. Bij Start > Opties zet je hem om tussen item en hele team."
   ],
   [
-   "HM's",
-   "Je hoeft een HM niet te leren. Heb je de HM in je tas, de badge en een Pokémon in je team die de move kán leren, dan werkt het al."
+   "HM's en TM's",
+   "Je hoeft een HM niet te leren. Heb je de HM in je tas, de badge en een Pokémon in je team die de move kán leren, dan werkt het al. TM's gaan niet op: je gebruikt ze zo vaak je wilt."
   ],
   [
    "Gymbeloning",
    "Na elke badge kies je één extra beloning: een battle item, een sterke Pokémon of een TM. Kies je later? Praat dan nog eens met de gymleider."
+  ],
+  [
+   "PokéNav",
+   "Open Start > PokéNav. Bij Kaart staat je volgende doel; de volgende gym heeft een ster."
+  ],
+  [
+   "DexNav",
+   "Krijg je tijdens de excursie op Route 7. Druk op R in het gras om te zien welke Pokémon er zitten en sluip er langzaam naartoe. Zo vind je soms een zeldzame aanval of een verborgen ability."
+  ],
+  [
+   "Volgende Pokémon",
+   "De voorste Pokémon van je team loopt achter je aan."
   ],
   [
    "Ruil-evoluties",
@@ -77,7 +101,7 @@
   ],
   [
    "Jos Bovenmars",
-   "EV-coach in elk Pokémon Center (links van de balie). Kies een stat en vecht tegen een team dat alleen die EV geeft (level = level cap − 5). Hij kan ook alle EV's van een Pokémon op nul zetten."
+   "EV-coach in elk Pokémon Center (links van de balie). Kies een stat en vecht tegen een team dat alleen die EV geeft. Het level hangt af van de plaats: van 9 in Hoonhorst tot 51 in Raalte, en nooit boven je cap. Hij kan ook alle EV's van een Pokémon op nul zetten."
   ],
   [
    "Natuurcoach Nina",
@@ -88,8 +112,16 @@
    "IV-trainer in elk Pokécenter. Zet één IV op 31 voor ₽3.000 per stat."
   ],
   [
+   "Conservator Corry",
+   "In het Pokécenter van Heino. Wisselt tussen de twee gewone abilities van een Pokémon voor ₽10.000. Een verborgen ability koop je met BP in Zwolle."
+  ],
+  [
    "Movehulp",
    "In elke Poké Mart. Leert vergeten level-up moves terug en laat moves vergeten, gratis."
+  ],
+  [
+   "Daycare",
+   "In een huis in Wijthmen. Je krijgt er ook een Destiny Knot: laat een van de ouders die vasthouden en het ei erft vijf van de zes IV's."
   ],
   [
    "Pokémon cadeau",
@@ -126,7 +158,7 @@
  "extra": {
   "vogels": {
    "titel": "De weervogels van Salland",
-   "tekst": "Boswachter Willemien vertelt het verhaal en brengt je naar elke plek. Vlucht je of verlies je, dan blijft de vogel staan en kun je het opnieuw proberen. Alle drie hebben 31 IV's.",
+   "tekst": "Boswachter Willemien vertelt het verhaal en brengt je naar elke plek. Alle drie hebben 31 IV's. Let op: versla je een vogel, dan is hij voorgoed weg. Sla dus eerst op.",
    "plekken": {
     "Stroomhal (Route 12)": "Na badge 5. Een hal van Team Beton aan de Vecht, met een knoppenpuzzel en drie Betonwerkers.",
     "IJskelder (Route 6)": "Na badge 6. Een glijpuzzel op ijs bij Havezate De Colckhof, met een schaatsduo (dubbelgevecht).",
@@ -134,14 +166,446 @@
    },
    "beloning": "Lemelerberg"
   },
-  "zorin": {
-   "titel": "Big Zorin",
-   "tekst": "Een geheim grotje, bereikbaar via een paadje tussen de bomen op Route 6. Open na gym 6. Versla hem en je krijgt één keer Leftovers.",
-   "plek": "Zorinsgrot (Route 6)"
-  },
   "postgame": {
    "titel": "Na de Champion",
-   "tekst": "Gymleiders vragen om een rematch, zo vaak je wilt. De eerste winst op elke leider geeft een starter uit een andere regio. De Elite Four en Justin vechten een tweede ronde. Na Justin ronde 2 kies je bij Meester Gerard in de school nog een starter."
+   "tekst": "Gymleiders vragen om een rematch, zo vaak je wilt. De eerste winst op elke leider geeft een starter uit een andere regio. De Elite Four en Justin vechten een tweede ronde, met een Mega per lid. Na Justin ronde 2 kies je bij Meester Gerard in de school nog een starter."
+  },
+  "nieuw": [
+   [
+    "Een nieuw verhaal",
+    "Van de schoolexcursie op Route 7 tot de finale in de zandgroeve, met Lotte als tweede rivaal.",
+    "stappen"
+   ],
+   [
+    "Vijf gyms op de schop",
+    "Gym 3, 5, 6, 7 en 8 hebben een nieuw type en een nieuwe puzzel. De Elite Four heeft twee types per lid.",
+    "gyms"
+   ],
+   [
+    "De Waddeneilanden",
+    "Texel hoort bij het verhaal. Daarna vaar je naar Vlieland, Terschelling en Ameland, en als Champion naar Schiermonnikoog.",
+    "extra"
+   ],
+   [
+    "Dertien bijzondere Pokémon",
+    "Van Aerodactyl aan de Vecht tot Lugia op het wad. Versla je er een, dan staat hij er de volgende dag weer.",
+    "bijzonder"
+   ],
+   [
+    "Cafés en BP",
+    "Zes cafés met elke dag een gymleider als gast. Met de BP koop je Choice-items, een Life Orb of een verborgen ability.",
+    "extra"
+   ],
+   [
+    "Mega Evolutie en een slotbaas",
+    "Na de League krijg je de Mega Ring. Wie alles heeft gedaan, vindt nog één laatste gevecht.",
+    "postgame"
+   ]
+  ],
+  "route": {
+   "stappen": [
+    {
+     "titel": "Kies je starter",
+     "plek": "Hoonhorst, school",
+     "tekst": "Meester Gerard geeft je Treecko, Torchic of Mudkip en je kiest de startopties.",
+     "badges": 0,
+     "cap": 14
+    },
+    {
+     "titel": "Op excursie naar de Moezenbelt",
+     "plek": "Route 7, ten zuiden van Hoonhorst",
+     "tekst": "Je ontmoet Lotte en krijgt de DexNav. Een goede plek om je team uit te breiden.",
+     "badges": 0,
+     "cap": 14
+    },
+    {
+     "titel": "Gym 1: Rody",
+     "plek": "Hoonhorst, sportpark",
+     "tekst": "Duw de hooibalen opzij.",
+     "badges": 0,
+     "cap": 14,
+     "gym": 1
+    },
+    {
+     "titel": "Gym 2: Jari",
+     "plek": "Wijthmen",
+     "tekst": "Lotte daagt je uit bij het Pokécenter. Daarna volgt het doolhof van heggen.",
+     "badges": 1,
+     "cap": 20,
+     "gym": 2
+    },
+    {
+     "titel": "Gym 3: De Burgemeester",
+     "plek": "Dalfsen",
+     "tekst": "Een opmeter van Team Beton staat voor de deur. Versla hem en je mag naar binnen.",
+     "badges": 2,
+     "cap": 26,
+     "gym": 3,
+     "mons": [
+      "Aerodactyl"
+     ]
+    },
+    {
+     "titel": "Gym 4: Mathijs Prins Carnaval",
+     "plek": "Vilsteren",
+     "tekst": "Onderweg op Route 9 ligt Kasteel Rechteren, met een jonkheer in de ridderzaal.",
+     "badges": 3,
+     "cap": 32,
+     "gym": 4,
+     "mons": [
+      "Electivire"
+     ]
+    },
+    {
+     "titel": "Gym 5: Oranje Perkamentus",
+     "plek": "Zwolle-Zuid",
+     "tekst": "Beklim ook de Peperbus in Zwolle en ga langs bij Niek in Nieuwleusen.",
+     "badges": 4,
+     "cap": 38,
+     "gym": 5,
+     "mons": [
+      "Gyarados",
+      "Zapdos"
+     ]
+    },
+    {
+     "titel": "Het kantoor van Van Asfalt",
+     "plek": "Zwolle-Zuid",
+     "tekst": "Drie verdiepingen vol Team Beton. De baas zit bovenin.",
+     "badges": 5,
+     "cap": 44
+    },
+    {
+     "titel": "Naar de stuw",
+     "plek": "Dalfsen, aan de Vecht",
+     "tekst": "Praat met de schipper. Hij vaart je naar de stuwdam; pas daarna gaat gym 6 open.",
+     "badges": 5,
+     "cap": 44
+    },
+    {
+     "titel": "Gym 6: Fons Kattenberg",
+     "plek": "Laag Zuthem",
+     "tekst": "Een kas vol sproeiers. Lotte geeft je vooraf een tip en een Miracle Seed.",
+     "badges": 5,
+     "cap": 44,
+     "gym": 6,
+     "mons": [
+      "Tangrowth",
+      "Articuno"
+     ]
+    },
+    {
+     "titel": "Met de boot naar Texel",
+     "plek": "Zwolle, Zwarte Water",
+     "tekst": "Een duogevecht samen met Lotte. Daarna gaat de weg naar Heino open en varen er boten naar de andere eilanden.",
+     "badges": 6,
+     "cap": 50,
+     "mons": [
+      "Rotom",
+      "Lapras"
+     ],
+     "opent": [
+      "Heino"
+     ]
+    },
+    {
+     "titel": "Gym 7: Roy KHB",
+     "plek": "Heino",
+     "tekst": "Teleporterende beelden. In het Pokécenter wisselt Corry abilities.",
+     "badges": 6,
+     "cap": 50,
+     "gym": 7,
+     "mons": [
+      "Golurk",
+      "Moltres"
+     ]
+    },
+    {
+     "titel": "Gym 8: Kaylee Damman",
+     "plek": "Raalte",
+     "tekst": "Doof de vuren op het stoppelveld.",
+     "badges": 7,
+     "cap": 56,
+     "gym": 8,
+     "mons": [
+      "Arcanine"
+     ]
+    },
+    {
+     "titel": "De finale",
+     "plek": "Zandgroeve, ten oosten van Route 8",
+     "tekst": "Een duogevecht samen met Sem tegen Van Asfalt en zijn rechterhand Tamara. Daarna kun je de ruïne in.",
+     "badges": 8,
+     "cap": 65,
+     "mons": [
+      "Suicune",
+      "Conkeldurr"
+     ],
+     "spoiler": "Team Beton wacht je op. Neem je drie sterkste Pokémon mee."
+    },
+    {
+     "titel": "De Pokémon League",
+     "plek": "Leagueweg, ten zuiden van Raalte",
+     "tekst": "Vier leden van de Elite Four en Champion Justin, zonder pauze.",
+     "badges": 8,
+     "cap": 65,
+     "league": true,
+     "mons": [
+      "Raikou",
+      "Entei",
+      "Lugia"
+     ]
+    },
+    {
+     "titel": "De slotbaas",
+     "plek": "Lemelerberg",
+     "tekst": "Meester Gerard heeft zes Pokémon van level 100 en vecht pas als je alles hebt gedaan.",
+     "badges": 9,
+     "cap": null,
+     "spoiler": "Er wacht nog één gevecht, hoog op een berg.",
+     "postgame": true
+    }
+   ]
+  },
+  "bijzonder": {
+   "lijst": [
+    {
+     "naam": "Aerodactyl",
+     "plek": "Aan de oever van de Vecht",
+     "open": "Na badge 3",
+     "tekst": ""
+    },
+    {
+     "naam": "Electivire",
+     "plek": "Bij de kerktoren",
+     "open": "Na badge 4",
+     "tekst": ""
+    },
+    {
+     "naam": "Gyarados",
+     "plek": "In de gracht",
+     "open": "Na badge 5",
+     "tekst": ""
+    },
+    {
+     "naam": "Tangrowth",
+     "plek": "Bij de moestuin",
+     "open": "Na badge 6",
+     "tekst": ""
+    },
+    {
+     "naam": "Rotom",
+     "plek": "Bij de vuurtoren",
+     "open": "Na het duogevecht op Texel",
+     "tekst": ""
+    },
+    {
+     "naam": "Lapras",
+     "plek": "In de baai",
+     "open": "Nadat je de redder in de baai hebt gesproken",
+     "tekst": ""
+    },
+    {
+     "naam": "Golurk",
+     "plek": "Bij de beelden",
+     "open": "Na badge 7",
+     "tekst": ""
+    },
+    {
+     "naam": "Arcanine",
+     "plek": "Op het stoppelveld",
+     "open": "Na badge 8",
+     "tekst": ""
+    },
+    {
+     "naam": "Suicune",
+     "plek": "Bij de plas",
+     "open": "Na de finale",
+     "tekst": ""
+    },
+    {
+     "naam": "Conkeldurr",
+     "plek": "Achter in de ruïne",
+     "open": "Na de finale",
+     "tekst": "Dit is Kuilvoer, de Conkeldurr van Rody's opa. Je hebt hem nodig voor de slotbaas."
+    },
+    {
+     "naam": "Lugia",
+     "plek": "Op het wad, achter de dijk",
+     "open": "Na de League",
+     "tekst": "Alleen bij eb: van 6 tot 12 uur en van 18 tot 24 uur."
+    },
+    {
+     "naam": "Raikou",
+     "plek": "In de uiterwaard",
+     "open": "Na de League",
+     "tekst": "Alleen bij onweer."
+    },
+    {
+     "naam": "Entei",
+     "plek": "Ten oosten van het kanaal",
+     "open": "Na de League",
+     "tekst": "Alleen als de stoppels branden."
+    }
+   ],
+   "weer": "Het weer voor Raikou en Entei wisselt elke zes uur: onweer, stoppelbrand, rustig. Je wacht nooit langer dan twaalf uur."
+  },
+  "wadden": {
+   "titel": "De Waddeneilanden",
+   "tekst": "De schipper ligt in Zwolle aan het Zwarte Water en vaart na badge 6. Op elk eiland brengt een schipper je weer verder.",
+   "eilanden": [
+    {
+     "naam": "Texel",
+     "open": "Na badge 6",
+     "tekst": "Hier hoort een verplicht duogevecht met Lotte. Daarna zijn de andere eilanden open.",
+     "item": null
+    },
+    {
+     "naam": "Vlieland",
+     "open": "Na Texel",
+     "tekst": "Praat met de vuurtorenwachter. Bij de vuurtoren zit Rotom.",
+     "item": "Cell Battery"
+    },
+    {
+     "naam": "Terschelling",
+     "open": "Na Texel",
+     "tekst": "Oerol-festival: versla de drie artiesten, dan speelt de organisator zelf.",
+     "item": "Wide Lens"
+    },
+    {
+     "naam": "Ameland",
+     "open": "Na Texel",
+     "tekst": "Help de redder in de baai. Daarna zwemt Lapras er rond.",
+     "item": "Damp Rock"
+    },
+    {
+     "naam": "Schiermonnikoog",
+     "open": "Na de League",
+     "tekst": "De dijk naar het wad is alleen bij eb open: van 6 tot 12 en van 18 tot 24 uur. Daar zit Lugia.",
+     "item": "Zoom Lens"
+    }
+   ]
+  },
+  "geheim": {
+   "titel": "Landmarks en verborgen trainers",
+   "tekst": "Niet verplicht, wel de moeite waard. Elk gevecht heeft een eigen beloning.",
+   "lijst": [
+    {
+     "naam": "Jonkheer van Rechteren",
+     "plek": "Kasteel Rechteren (Route 9)",
+     "trainer": "TRAINER_CALVIN_5",
+     "open": "Na badge 3",
+     "tekst": "Duw het harnas opzij om bij de trap te komen. De jonkheer wacht in de ridderzaal.",
+     "beloning": [
+      "Red Card"
+     ],
+     "sprite": "Jonkheer"
+    },
+    {
+     "naam": "Torenwachter Bauke",
+     "plek": "Peperbus (Zwolle)",
+     "trainer": "TRAINER_CALVIN_2",
+     "open": "Na badge 4",
+     "tekst": "Vier zolders met ladders. Op de derde zolder zit de hendel voor het laatste luik.",
+     "beloning": [
+      "Air Balloon"
+     ],
+     "sprite": "Bauke"
+    },
+    {
+     "naam": "Niek",
+     "plek": "Nieuwleusen – huis",
+     "trainer": "TRAINER_RICKY_2",
+     "open": "Na badge 4",
+     "tekst": "Zit aan de eettafel met een vuurteam in de zon.",
+     "beloning": [
+      "Flame Orb",
+      "Fire Stone"
+     ],
+     "sprite": "Niek"
+    },
+    {
+     "naam": "Big Zorin",
+     "plek": "Zorinsgrot (Route 6)",
+     "trainer": "TRAINER_EDWIN_2",
+     "open": "Na badge 6",
+     "tekst": "Zoek op Route 6 een smal paadje tussen de bomen. Zijn Spiritomb heeft Wonder Guard. Houd een plek vrij in je team voor het ei.",
+     "beloning": [
+      "Spiritomb"
+     ],
+     "sprite": "Big Zorin"
+    }
+   ]
+  },
+  "cafes": {
+   "titel": "Cafés en de BP-winkel",
+   "tekst": "In zes cafés zit elke dag een gymleider die je al hebt verslagen. Zijn team staat op jouw level cap, en na de League op level 70. Je kunt één keer per dag per café vechten. Dat telt ook als je verliest."
+  },
+  "duo": {
+   "titel": "Duogevechten",
+   "tekst": "Je kiest drie eigen Pokémon en vecht samen met een rivaal tegen twee trainers."
+  },
+  "mega": {
+   "titel": "Mega Evolutie",
+   "tekst": "Na je eerste overwinning op Justin krijg je de Mega Ring. Zes stenen liggen in de wereld en zijn eerder te vinden. De winkel in de League geeft kampioenen alle stenen gratis."
+  },
+  "slotbaas": {
+   "titel": "De slotbaas",
+   "trainer": "TRAINER_ISAAC_2",
+   "spoiler": "Wie alles heeft gedaan, vindt nog één laatste tegenstander.",
+   "tekst": "Meester Gerard staat boven op de Lemelerberg. De eerste winst geeft een Shiny Charm, daarna kun je hem steeds opnieuw uitdagen.",
+   "nodig": [
+    "Versla Champion Justin in ronde 2",
+    "Haal het item op Vlieland, Terschelling, Ameland en Schiermonnikoog",
+    "Vang Kuilvoer in de ruïne"
+   ]
+  },
+  "gymtips": {
+   "1": "Duw de hooibalen opzij. Zit je vast? Loop naar buiten en weer naar binnen.",
+   "2": "De heggen zijn een doolhof. Onthoud waar je al was.",
+   "3": "Laat je door de stroming meevoeren en duw bovenin de zandhopen opzij. Zit je vast? De stroming rechts brengt je terug.",
+   "4": "De lichtplaten verplaatsen je. Zoek de twee hendels.",
+   "5": "Op het ijs glijd je door tot je ergens tegenaan botst. Gebruik de ijsblokken en de trainers om te stoppen.",
+   "6": "Elke hendel zet sproeiers aan of uit. Kijk eerst waar het water komt en zoek de goede volgorde.",
+   "7": "Beelden met een paarse gloed brengen je naar een ander tuintje. Onthoud waar ze heen gaan.",
+   "8": "Elke hendel dooft vuur, maar steekt ook weer ander vuur aan."
+  },
+  "e4types": {
+   "Jarin": [
+    "Normal",
+    "Ground"
+   ],
+   "Gerrit": [
+    "Water",
+    "Grass"
+   ],
+   "Sarell": [
+    "Ghost",
+    "Psychic"
+   ],
+   "Jenneke": [
+    "Dragon",
+    "Flying"
+   ],
+   "Justin": [
+    "Dark"
+   ]
+  },
+  "gebieden": {
+   "titel": "Nieuwe plekken op het vasteland",
+   "tekst": "Grote kaarten met eigen trainers, items en wilde Pokémon.",
+   "lijst": [
+    {
+     "naam": "Bellingeweer",
+     "open": "Na badge 7",
+     "tekst": "De boswachter brengt je erheen vanaf een geheim plekje boven Dalfsen. Versla de twee zonen van visser Wouter voor Dive Balls en twee vogelaars voor de Grip Claw."
+    },
+    {
+     "naam": "Lemelerberg",
+     "open": "Na badge 7",
+     "tekst": "Ten oosten van Ommen. Het trainersgilde daagt je uit, en boven staat een uitkijktoren. Ook Moltres zit hier."
+    }
+   ]
   }
  }
 }
