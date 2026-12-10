@@ -15,7 +15,8 @@ Zie `public/sprites/README.md`. Zonder sprites toont de site een embleem in de t
 ## Bijwerken naar een nieuwe gameversie
 1. `python3 scripts/extract-data.py --tag hh-v2.0 --out public/data.json` leest de tag uit de game-repo. Vaste teksten staan in `scripts/gids_teksten.json`.
 2. `python3 scripts/extract-sprites.py --rom "Pokemon Overijssel 2.0.gba"` en daarna `npm run sprites`. De ROM staat in `.gitignore`.
-3. `python3 -m unittest discover -s scripts -p 'test_*.py'` controleert de data en de sprites.
+3. `python3 scripts/extract-kaart.py --tag hh-v2.0` tekent de wereldkaart en alle plekken naar `public/kaart/`.
+4. `python3 -m unittest discover -s scripts -p 'test_*.py'` controleert de data en de sprites.
 
 ## Structuur
 - `src/store.jsx`   data laden, indexen, filterstand, hash-router

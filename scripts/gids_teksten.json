@@ -21,6 +21,10 @@
    "Rematches, Mega Evolutie en de slotbaas"
   ],
   [
+   "Kaart",
+   "De hele wereld uit de game, met items op hun plek"
+  ],
+  [
    "Wilde Pokémon",
    "Gras, surfen en vissen per locatie, met levels en kansen"
   ],
@@ -606,6 +610,16 @@
      "tekst": "Ten oosten van Ommen. Het trainersgilde daagt je uit, en boven staat een uitkijktoren. Ook Moltres zit hier."
     }
    ]
-  }
+  },
+  "ooknieuw": [
+   "De levels van route- en verhaaltrainers sluiten beter aan op de level caps. De caps zelf zijn gelijk gebleven.",
+   "Trainers met verkeerde aanvallen of Pokémon die al geëvolueerd hadden moeten zijn, zijn verbeterd.",
+   "Big Zorin heeft een nieuw team, en Justin heeft Mega Absol Z.",
+   "Team Beton bestaat nu uit bouwvakkers, met een eigen logo voor het gevecht. Gerard, Lotte, Justin en Niek hebben nieuwe plaatjes.",
+   "Meer sfeer in de dorpen, met beelden in Heino en strobalen in Raalte.",
+   "Gevechten, menu's, de PokéNav en het bijnaamscherm zijn vertaald. Alleen de labels in het DexNav-scherm zijn nog Engels.",
+   "De Exp. Share kan weer terug van hele team naar item. In plaats van een tweede Exp. Share krijg je in Zwolle een Lucky Egg.",
+   "Nina en Jan staan niet meer voor de pc in het Pokécenter."
+  ]
  }
 }

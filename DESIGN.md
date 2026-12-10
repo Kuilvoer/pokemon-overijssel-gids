@@ -250,6 +250,9 @@ Ring met 6px rand in de lijnkleur op kaartwit, extrabold cijfer op 36% van de gr
 ### Stappenplan
 Verticale lijn met het verhaal op volgorde. Gyms en de League zijn stations (40px, gymnummer of L), tussenstappen kleine haltes (24px). De huidige stap is gevuld. Daarboven een emailvlak "Volgend doel" met één gele knop; op Start staat hetzelfde vlak met een link. Spoilers van de finale en de slotbaas staan achter een knop. Voortgang en gevangen Pokémon staan in `localStorage` (`ov-stap`, `ov-gevangen`).
 
+### Kaart
+De wereld uit de game op een emailvlak, minimaal 980px breed en op mobiel horizontaal te schuiven (start bij Hoonhorst). Elke plek is een knop met een naampill; routes tonen alleen hun nummer. Hover krijgt een gele ring. Een plek opent in de drawer, met genummerde items: geel voor een item ball, koraal voor verstopt.
+
 ### Pills
 Volledig rond, 12.5px semibold. Tonen: neutraal (`soft`), `cap` (email met gele extrabold tekst, voor level caps), `g` (knoop, badges), `y` (geel, gymtrainer), `b` (water, verhaal).
 

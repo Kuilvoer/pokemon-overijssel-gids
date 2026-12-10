@@ -12,7 +12,7 @@ const group = (arr, i) => {
 export const has = v => v !== null && v !== undefined && v !== '' && v !== '—'
 export const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
-function build(D, sprites, spriteNames, trainerSprites) {
+function build(D, sprites, spriteNames, trainerSprites, kaart) {
   const dexMap = new Map(D.dex.map(r => [r[1], r]))
   const gymUse = new Map()
   D.gyms.forEach(g => [[g.team, ''], [g.rematch || [], g.title.startsWith('Gym') ? ' (rematch)' : ' (ronde 2)']].forEach(([team, extra]) => team.forEach(t => {
@@ -26,7 +26,7 @@ function build(D, sprites, spriteNames, trainerSprites) {
   const tipsAt = at('Handig om te weten'), josAt = at('Jos Bovenmars: trainingsteams')
   const versie = (String(D.start[1]?.[0] || '').match(/versie ([\d.]+)/) || [])[1] || ''
   return {
-    D, sprites, spriteNames, trainerSprites, dexMap,
+    D, sprites, spriteNames, trainerSprites, dexMap, kaart: kaart.plekken ? kaart : null,
     moveMap: new Map(D.moves.map(r => [r[0], r])),
     abilMap: new Map(D.abil.map(r => [r[0], r[1]])),
     learnBy: group(D.learn, 0), wildBy: group(D.wild, 3), trainBy: group(D.trainers, 4),
@@ -46,9 +46,9 @@ export function DataProvider({ children }) {
   useEffect(() => {
     Promise.all([
       fetch(BASE + 'data.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json() }),
-      ...['sprites/manifest.json', 'sprites/names.json', 'sprites/trainers/manifest.json']
+      ...['sprites/manifest.json', 'sprites/names.json', 'sprites/trainers/manifest.json', 'kaart/kaart.json']
         .map(f => fetch(BASE + f).then(r => (r.ok ? r.json() : {})).catch(() => ({}))),
-    ]).then(([D, m, names, trainers]) => setCtx(build(D, m, names, trainers))).catch(setErr)
+    ]).then(r => setCtx(build(...r))).catch(setErr)
   }, [])
   /* De drawer staat in de browsergeschiedenis: de terug-knop of -veeggebaar sluit hem, niet de pagina eronder. */
   const stack = useRef([])

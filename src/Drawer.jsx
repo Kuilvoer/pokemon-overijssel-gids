@@ -3,6 +3,7 @@ import { LuArrowLeft, LuX } from 'react-icons/lu'
 import { has, useData } from './store.jsx'
 import { AbilLink, Linkified, Mon, Pill, Sprite, TypeChip, Types, cx, tyc } from './ui.jsx'
 import { LearnTable, SN } from './views/Reference.jsx'
+import { PlekDetail } from './views/Kaart.jsx'
 
 const pct = c => Math.round(c * 100) + '%'
 const Sec = ({ title, children }) => <section><h3 className="mb-2 text-[1.375rem] font-extrabold">{title}</h3>{children}</section>
@@ -137,6 +138,7 @@ export default function Drawer() {
         <div className="flex flex-col gap-5 p-[18px] pb-16">
           {shown?.kind === 'mon' && <MonDetail key={shown.name} name={shown.name} />}
           {shown?.kind === 'move' && <MoveDetail key={shown.name} name={shown.name} />}
+          {shown?.kind === 'plek' && <PlekDetail key={shown.name} name={shown.name} />}
           {shown?.kind === 'abil' && <AbilDetail key={shown.name} name={shown.name} />}
         </div>
       </aside>

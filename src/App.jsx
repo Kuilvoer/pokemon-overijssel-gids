@@ -12,14 +12,15 @@ import { Dex, Learn, Tms, Moves, Abilities } from './views/Reference.jsx'
 import Extra from './views/Extra.jsx'
 import Plan from './views/Plan.jsx'
 import Postgame from './views/Postgame.jsx'
+import Kaart from './views/Kaart.jsx'
 import Bijzonder from './views/Bijzonder.jsx'
 
 const NAV = [
   ['Route', 'route', [['start', 'Start', () => ''], ['stappen', 'Stappenplan', d => d.D.extra.route.stappen.length], ['gyms', 'Gyms & League', d => d.D.gyms.length], ['trainers', 'Trainers', d => new Set(d.D.trainers.map(r => r[11])).size], ['extra', "Extra's", () => ''], ['postgame', 'Na de League', () => '']]],
-  ['Wereld', 'wereld', [['wild', 'Wilde Pokémon', d => new Set(d.D.wild.map(r => r[1])).size], ['bijzonder', 'Bijzondere Pokémon', d => d.D.wild.filter(r => r[8] == null).length], ['items', 'Items', d => d.D.items.length], ['winkels', 'Winkels', d => new Set(d.D.shops.map(r => r[1])).size]]],
+  ['Wereld', 'wereld', [['kaart', 'Kaart', d => d.kaart?.plekken.length ?? ''], ['wild', 'Wilde Pokémon', d => new Set(d.D.wild.map(r => r[1])).size], ['bijzonder', 'Bijzondere Pokémon', d => d.D.wild.filter(r => r[8] == null).length], ['items', 'Items', d => d.D.items.length], ['winkels', 'Winkels', d => new Set(d.D.shops.map(r => r[1])).size]]],
   ['Naslag', 'naslag', [['pokedex', 'Pokédex', d => d.D.dex.length], ['leersets', 'Leersets', d => d.learnBy.size], ['tms', "TM's en HM's", d => d.D.tms.length], ['moves', 'Moves', d => d.D.moves.length], ['abilities', 'Abilities', d => d.D.abil.length]]],
 ]
-const VIEWS = { start: Start, stappen: Plan, gyms: Gyms, trainers: Trainers, extra: Extra, postgame: Postgame, wild: Wild, bijzonder: Bijzonder, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }
+const VIEWS = { start: Start, stappen: Plan, gyms: Gyms, trainers: Trainers, extra: Extra, postgame: Postgame, kaart: Kaart, wild: Wild, bijzonder: Bijzonder, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }
 
 function Brand({ className }) {
   const { versie } = useData()
@@ -94,6 +95,7 @@ function GlobalSearch() {
       a.push({ t: 'gym', n: p.leader, e, sel, k: norm(p.leader) })
       if (p.kind === 'gym') a.push({ t: 'gym', n: p.city, e: `Gym ${p.n}, ${p.leader}`, sel, k: norm(p.city) })
     })
+    d.kaart?.plekken.forEach(p => a.push({ t: 'plek', n: p.naam, e: 'Kaart', k: norm(p.naam) }))
     ;[...new Set(d.D.wild.map(r => r[1]))].forEach(n => a.push({ t: 'loc', n, e: 'Wilde Pokémon', k: norm(n) }))
     ;[...new Map(d.D.trainers.map(r => [r[2], r[1]]))].forEach(([n, l]) => a.push({ t: 'trainer', n, e: 'Trainer, ' + l, k: norm(n) }))
     d.D.tms.forEach(r => a.push({ t: 'move', n: r[1], label: `${r[0]} ${r[1]}`, e: r[0][0] === 'H' ? 'HM' : 'TM', k: norm(r[0] + ' ' + r[1]) }))

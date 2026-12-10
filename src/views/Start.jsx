@@ -55,6 +55,7 @@ const WAAR = [
   ['trainers', 'Trainers', 'Alle andere trainers per locatie, met items en moves'],
   ['extra', "Extra's", 'Waddeneilanden, cafés, verborgen trainers en duogevechten'],
   ['postgame', 'Na de League', 'Rematches, Mega Evolutie en de slotbaas'],
+  ['kaart', 'Kaart', 'De hele wereld uit de game, met items op hun plek'],
   ['wild', 'Wilde Pokémon', 'Gras, surfen en vissen per locatie, met levels en kansen'],
   ['bijzonder', 'Bijzondere Pokémon', 'Dertien Pokémon op een vaste plek en de drie weervogels'],
   ['items', 'Items', 'Item balls, verstopte items, cadeaus en gymbeloningen'],
@@ -109,6 +110,10 @@ export default function Start() {
           </li>
         ))}
       </ul>
+      <details className="mt-4 border-t border-line pt-3.5">
+        <summary className="w-fit cursor-pointer font-semibold hover:text-knoop">Ook veranderd in {versie}</summary>
+        <ul className="m-0 mt-2 max-w-[70ch] list-disc pl-5">{D.extra.ooknieuw.map(t => <li key={t} className="mt-1">{t}</li>)}</ul>
+      </details>
 
       <Section title="Handig om te weten" />
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]">
