@@ -1,6 +1,6 @@
 ---
 name: Pokémon Overijssel Gids
-description: Naslag bij Pokémon Overijssel 1.0, gebouwd als lijnenkaart met drie lijnen en stations.
+description: Naslag bij Pokémon Overijssel 2.0, gebouwd als lijnenkaart met drie lijnen en stations.
 colors:
   enamel: "#0f2d3f"
   enamel-2: "#174258"
@@ -246,6 +246,9 @@ Rond waar het een station of knop is, zacht afgerond waar het een vlak is. Stati
 
 ### Station (signatuur)
 Ring met 6px rand in de lijnkleur op kaartwit, extrabold cijfer op 36% van de grootte (40px op Gyms, 44px op Start). **League:** gele rand. **Overstap (gekozen of League op Start):** gevuld email met geel cijfer en een 4px ring in de lijnkleur; in donker omgekeerd (geel vlak, email cijfer). Stations liggen op een 6px lijn die van koraal naar geel overgaat bij de League. Rail-haltes: 16px, 3px rand; actief gevuld met emailinkt en 3px ring.
+
+### Stappenplan
+Verticale lijn met het verhaal op volgorde. Gyms en de League zijn stations (40px, gymnummer of L), tussenstappen kleine haltes (24px). De huidige stap is gevuld. Daarboven een emailvlak "Volgend doel" met één gele knop; op Start staat hetzelfde vlak met een link. Spoilers van de finale en de slotbaas staan achter een knop. Voortgang en gevangen Pokémon staan in `localStorage` (`ov-stap`, `ov-gevangen`).
 
 ### Pills
 Volledig rond, 12.5px semibold. Tonen: neutraal (`soft`), `cap` (email met gele extrabold tekst, voor level caps), `g` (knoop, badges), `y` (geel, gymtrainer), `b` (water, verhaal).

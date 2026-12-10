@@ -1,7 +1,7 @@
 import { has, norm, useData, useFilters } from '../store.jsx'
 import { BadgePill, Card, Controls, Count, Empty, Mon, MonSprite, PageHead, SearchField, SelectField, SortTable, Types, badgeOpts, optsOf, cx } from '../ui.jsx'
 
-const METHODS = ['Gras', 'Surfen', 'Oude hengel', 'Goede hengel', 'Superhengel', 'Eenmalig']
+const METHODS = ['Gras', 'Surfen', 'Oude hengel', 'Goede hengel', 'Superhengel', 'Terugkerend', 'Eenmalig']
 const pct = c => Math.round(c * 100) + '%'
 
 export function Wild() {
@@ -13,7 +13,7 @@ export function Wild() {
   const locs = [...new Set(D.wild.map(r => r[1]))]
   return (
     <>
-      <PageHead title="Wilde Pokémon" text="Waar je ze vindt, welk level ze hebben en hoe vaak je ze ziet. De kans geldt binnen één methode (gras, surfen of die hengel). Eenmalig: een vast gevecht dat je één keer krijgt." />
+      <PageHead title="Wilde Pokémon" text="Waar je ze vindt, welk level ze hebben en hoe vaak je ze ziet. De kans geldt binnen één methode (gras, surfen of die hengel). Terugkerend: staat op de kaart en komt de volgende dag terug. Eenmalig: daarna voorgoed weg." />
       <Controls>
         <SearchField label="Zoek een Pokémon" placeholder="Bijvoorbeeld Gible" value={f.q} onChange={q => set({ q })} />
         <SelectField label="Locatie" value={f.l} onChange={l => set({ l })} options={[['', 'Alle locaties'], ...locs.map(l => [l, l])]} />
@@ -42,7 +42,7 @@ export function Wild() {
                           <tr key={i} className="border-t border-dashed border-line align-middle">
                             <td className="px-1.5 py-1.5"><div className="flex items-center gap-2"><MonSprite name={r[3]} size={36} /><div><Mon name={r[3]} /><div className="mt-0.5"><Types a={r[4]} b={r[5]} compact /></div></div></div></td>
                             <td className="whitespace-nowrap px-1.5 py-1.5 tabular-nums">{r[6] === r[7] ? r[6] : `${r[6]}–${r[7]}`}</td>
-                            <td className="px-1.5 py-1.5">{r[8] == null ? <span className="text-[13px] text-muted">één keer</span> : <div className="flex items-center gap-2"><span aria-hidden className="block h-2 w-16 overflow-hidden rounded-r bg-soft sm:w-28"><i className="block h-full rounded-r bg-water" style={{ width: `${Math.max(3, r[8] * 100)}%` }} /></span><b className="text-[13px] tabular-nums">{pct(r[8])}</b></div>}</td>
+                            <td className="px-1.5 py-1.5">{r[8] == null ? <span className="text-[13px] text-muted">{m === 'Eenmalig' ? 'één keer' : 'vaste plek'}</span> : <div className="flex items-center gap-2"><span aria-hidden className="block h-2 w-16 overflow-hidden rounded-r bg-soft sm:w-28"><i className="block h-full rounded-r bg-water" style={{ width: `${Math.max(3, r[8] * 100)}%` }} /></span><b className="text-[13px] tabular-nums">{pct(r[8])}</b></div>}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -95,7 +95,7 @@ export function Shops() {
   const g = new Map(); rows.forEach(r => { if (!g.has(r[1])) g.set(r[1], []); g.get(r[1]).push(r) })
   return (
     <>
-      <PageHead title="Winkels" text="Wat elke Poké Mart verkoopt, met prijzen in Poké Dollars." />
+      <PageHead title="Winkels" text="Wat elke Poké Mart verkoopt, met prijzen in Poké Dollars. Ook de BP-winkel in Zwolle en de winkels van de Pokémon League." />
       <Controls>
         <SearchField label="Zoek een item" placeholder="Bijvoorbeeld Revive" value={f.q} onChange={q => set({ q })} />
         <SelectField label="Winkel" value={f.l} onChange={l => set({ l })} options={optsOf(D.shops, 1, 'Alle winkels')} />
@@ -110,7 +110,7 @@ export function Shops() {
             <table className="w-full border-collapse text-[14.5px]"><tbody>
               {rs.map((r, i) => (
                 <tr key={i}><td className="border-b border-line px-3.5 py-2"><b>{r[2]}</b><div className="text-[13px] text-muted">{r[4]}</div></td>
-                  <td className="whitespace-nowrap border-b border-line px-3.5 py-2 text-right font-semibold tabular-nums">₽{(r[3] ?? 0).toLocaleString('nl-NL')}</td></tr>
+                  <td className="whitespace-nowrap border-b border-line px-3.5 py-2 text-right font-semibold tabular-nums">{typeof r[3] === 'string' ? r[3] : '₽' + (r[3] ?? 0).toLocaleString('nl-NL')}</td></tr>
               ))}
             </tbody></table>
           </Card>

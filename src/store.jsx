@@ -70,6 +70,23 @@ export function DataProvider({ children }) {
   return <Ctx.Provider value={{ ...ctx, open, back, close, detail }}>{children}</Ctx.Provider>
 }
 
+/* Kleine persoonlijke stand (voortgang, gevangen) in de browser. Zonder opslag werkt hij tot je de pagina sluit. */
+export function useOpslag(key, init) {
+  const [v, setV] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) ?? init } catch { return init } })
+  const set = useCallback(n => { setV(n); try { localStorage.setItem(key, JSON.stringify(n)) } catch { /* privémodus */ } }, [key])
+  return [v, set]
+}
+
+/* Spring naar een andere pagina met de juiste filters al ingevuld. */
+const naar = (view, id, p) => { presetFilters(id, p); location.hash = view }
+export const naarGym = (sel, ronde = 0) => naar('gyms', 'gym', { sel, ronde })
+export const naarTrainers = l => naar('trainers', 'trainers', { q: '', b: '', l, s: '' })
+export const naarWild = l => naar('wild', 'wild', { q: '', l, m: '', b: '' })
+export const naarWinkel = l => naar('winkels', 'shops', { q: '', l, b: '' })
+
+/* Trainers die aan een voorwaarde voldoen, één lijst rijen per trainer-ID. */
+export const trainersWaar = (D, f) => [...group(D.trainers.filter(f), 11).values()]
+
 /* Filterstand blijft bewaard tijdens het wisselen van pagina. */
 const saved = new Map()
 export function useFilters(id, init) {

@@ -1,155 +1,144 @@
-import { presetFilters, useData } from '../store.jsx'
-import { Card, Empty, Mon, MonSprite, PageHead, Section, Station, cx } from '../ui.jsx'
-import { TrainerCard, parseGym } from './Gyms.jsx'
+import { useState } from 'react'
+import { LuEye } from 'react-icons/lu'
+import { naarTrainers, naarWild, naarWinkel, trainersWaar, useData } from '../store.jsx'
+import { BadgePill, Card, Mon, PageHead, Section, Sprong, Strook, TrainerSprite, cx } from '../ui.jsx'
+import { Team, TrainerCard, TrainerTeam } from './Gyms.jsx'
+import { knopVol } from './Plan.jsx'
 
-const naarGym = (sel, ronde) => { presetFilters('gym', { sel, ronde }); location.hash = 'gyms' }
-const naarTrainers = l => { presetFilters('trainers', { q: '', b: '', l, s: '' }); location.hash = 'trainers' }
-
-/* Trainers per locatie als losse kaarten (één kaart per trainer-ID). */
-function trainersOp(D, loc) {
-  const g = []; let k = ''
-  D.trainers.filter(r => r[1] === loc).forEach(r => { if (r[11] !== k) { g.push([]); k = r[11] } g[g.length - 1].push(r) })
-  return g
-}
-
-/* Zelfde naam meerdere keren (drie Betonwerkers) → één naam met aantal. */
-const telNamen = groepen => [...groepen.reduce((m, rows) => m.set(rows[0][2], (m.get(rows[0][2]) || 0) + 1), new Map())]
-
-/* De vogelquest als lijn: elke vogel een halte met het aantal badges waarna hij open is. */
-function Vogels() {
+/* Plekken als rijen: wat je er doet links, wat er te halen valt rechts (uit de itemlijst). */
+function Plekken({ lijst }) {
   const { D } = useData()
-  const x = D.extra?.vogels
-  if (!x) return null
-  const plekken = Object.keys(x.plekken)
-  const vogels = plekken.map(loc => ({ loc, r: D.wild.find(r => r[1] === loc && r[2] === 'Eenmalig') })).filter(v => v.r)
-  const beloning = D.items.find(r => r[1] === x.beloning && r[4] === 'Krijg je van iemand')
-  const overig = D.wild.filter(r => r[2] === 'Eenmalig' && !plekken.includes(r[1]))
+  const isSteen = r => /Mega Evolve/.test(r[5] || '')
   return (
-    <>
-      <Section title={x.titel} text={x.tekst} />
-      <ol className="m-0 grid list-none gap-3.5 p-0 md:grid-cols-3">
-        {vogels.map(({ loc, r }, i) => {
-          const tr = trainersOp(D, loc)
+    <Card className="overflow-hidden">
+      <ul className="m-0 list-none divide-y divide-line p-0">
+        {lijst.map(e => {
+          const items = D.items.filter(r => r[1] === e.naam && r[4] !== 'Postgame-beloning' && !/^Verstopt/.test(r[4])).sort((a, b) => isSteen(b) - isSteen(a))
+          const n = trainersWaar(D, r => r[1] === e.naam && r[11] !== D.extra.slotbaas.trainer).length
           return (
-            <li key={loc} className="relative flex flex-col">
-              <span aria-hidden className={cx('absolute top-[21px] h-1.5 max-md:hidden', i === 0 ? 'left-1/2 -right-[7px]' : i === vogels.length - 1 ? '-left-[7px] right-1/2' : '-inset-x-[7px]')} style={{ background: 'var(--line-route)' }} />
-              <div className="relative flex justify-center pb-3 max-md:justify-start"><Station size={48}>{r[0]}</Station></div>
-              <Card className="flex flex-1 flex-col gap-3 p-4">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-[88px] shrink-0 place-items-center rounded-xl bg-soft"><MonSprite name={r[3]} a={r[4]} b={r[5]} size={80} /></span>
-                  <div className="min-w-0">
-                    <h3 className="text-[1.375rem] font-extrabold leading-tight"><Mon name={r[3]} /></h3>
-                    <p className="mt-0.5 font-semibold tabular-nums">Lv {r[6]}</p>
-                    <p className="text-[14.5px] text-muted">{loc}</p>
-                  </div>
-                </div>
-                <p className="text-[15px]">{x.plekken[loc]}</p>
-                {tr.length > 0 && (
-                  <p className="mt-auto text-[14px] text-muted">Onderweg: {telNamen(tr).map(([naam, n], j) => (
-                    <span key={naam}>{j > 0 && ', '}<button type="button" onClick={() => naarTrainers(loc)} className="font-semibold text-ink underline decoration-line underline-offset-[3px] hover:decoration-knoop">{naam}</button>{n > 1 && <span className="tabular-nums"> ({n}×)</span>}</span>
-                  ))}</p>
-                )}
-              </Card>
+            <li key={e.naam} className="grid gap-x-8 gap-y-2.5 px-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+              <div>
+                <h3 className="text-[1.125rem] font-extrabold">{e.naam} <span className="ml-1 text-[14.5px] font-semibold text-muted">{e.open}</span></h3>
+                <p className="mt-0.5 max-w-[65ch]">{e.tekst}</p>
+                <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14.5px]">
+                  <Sprong onClick={() => naarWild(e.naam)}>Wilde Pokémon</Sprong>
+                  {n > 0 && <Sprong onClick={() => naarTrainers(e.naam)}>{n} trainer{n > 1 ? 's' : ''}</Sprong>}
+                </p>
+              </div>
+              {items.length > 0 && (
+                <ul className="m-0 list-none self-start p-0 text-[14.5px] leading-relaxed">
+                  {items.map((r, i) => <li key={i}><b>{r[2]}</b>{r[3] > 1 && <span className="tabular-nums"> ({r[3]}×)</span>} <span className="text-muted">{isSteen(r) ? 'Mega-steen' : r[4] === 'Krijg je van iemand' ? 'cadeau' : 'item ball'}</span></li>)}
+                </ul>
+              )}
             </li>
           )
         })}
-      </ol>
-      {beloning && (
-        <div className="mt-3.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-enamel px-4 py-3 text-enamel-ink">
-          <b className="text-sign">Na Moltres</b><span>{beloning[2]} van Willemien. <span className="text-enamel-muted">{beloning[5]}</span></span>
-        </div>
-      )}
-      {overig.length > 0 && (
-        <p className="mt-3 text-[14.5px] text-muted">Ook eenmalig: {overig.map((r, i) => <span key={r[1] + r[3]}>{i > 0 && ', '}<Mon name={r[3]} /> (Lv {r[6]}, {r[1]})</span>)}.</p>
-      )}
-    </>
+      </ul>
+    </Card>
   )
 }
 
-function Zorin() {
+function Geheim() {
   const { D } = useData()
-  const x = D.extra?.zorin
-  if (!x) return null
-  const tr = trainersOp(D, x.plek)
-  const beloning = D.items.find(r => r[1] === x.plek)
+  const x = D.extra.geheim
   return (
     <>
       <Section title={x.titel} text={x.tekst} />
-      {beloning && (
-        <div className="mb-3.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-enamel px-4 py-3 text-enamel-ink">
-          <b className="text-sign">Beloning</b><span>{beloning[2]}. <span className="text-enamel-muted">{beloning[5]}</span></span>
-        </div>
-      )}
-      <div className="flex flex-col gap-3.5">
-        {tr.length ? tr.map(rows => <TrainerCard key={rows[0][11]} rows={rows} />) : <Empty>Geen trainer gevonden.</Empty>}
-      </div>
-    </>
-  )
-}
-
-/* Postgame: per gymleider de rematch en de starter die je bij de eerste winst krijgt. */
-function Postgame() {
-  const { D } = useData()
-  const x = D.extra?.postgame
-  if (!x) return null
-  const gs = D.gyms.map((g, sel) => ({ g, sel, p: parseGym(g) })).filter(o => o.g.rematch)
-  const starter = city => D.items.find(r => r[1] === city + ' – Gym' && r[4] === 'Postgame-beloning')
-  const gerard = D.items.filter(r => r[1] === 'Hoonhorst – School' && r[4] === 'Postgame-beloning')
-  const th = 'whitespace-nowrap border-b border-line bg-soft px-3 py-2 text-left text-[13px] font-semibold'
-  const td = 'border-b border-line px-3 py-2 align-middle'
-  const rij = ({ g, sel, p }) => {
-    const s = p.kind === 'gym' ? starter(p.city) || null : undefined
-    const lv = (g.rematchSub.match(/Lv [\d-]+/) || [''])[0]
-    return (
-      <tr key={sel} className="[&:last-child>td]:border-b-0">
-        <td className={td}><button type="button" onClick={() => naarGym(sel, 1)} className="flex items-center gap-2.5 text-left">
-          <Station line={p.kind === 'gym' ? 'route' : 'league'} size={30}>{p.kind === 'gym' ? p.n : p.kind === 'e4' ? 'E' + p.n : 'C'}</Station>
-          <span><span className="font-semibold underline decoration-line underline-offset-[3px] hover:decoration-knoop">{p.leader}</span><span className="block text-[13px] tabular-nums text-muted sm:hidden">{lv}</span></span></button></td>
-        <td className={cx(td, 'whitespace-nowrap tabular-nums max-sm:hidden')}>{lv}</td>
-        {s !== undefined && <td className={td}>{s ? <span className="flex items-center gap-2"><MonSprite name={s[2]} size={32} /><Mon name={s[2]} /></span> : <span className="text-muted">—</span>}</td>}
-      </tr>
-    )
-  }
-  return (
-    <>
-      <Section title={x.titel} text={x.tekst} />
-      <div className="grid items-start gap-3.5 lg:grid-cols-2">
-        <Card className="overflow-hidden">
-          <table className="w-full border-collapse text-[14.5px]">
-            <thead><tr><th className={th}>Gymleider</th><th className={cx(th, 'max-sm:hidden')}>Rematch</th><th className={th}>Eerste winst</th></tr></thead>
-            <tbody>{gs.filter(o => o.p.kind === 'gym').map(rij)}</tbody>
-          </table>
-        </Card>
-        <div className="flex flex-col gap-3.5">
-          <Card className="overflow-hidden">
-            <table className="w-full border-collapse text-[14.5px]">
-              <thead><tr><th className={th}>League</th><th className={cx(th, 'max-sm:hidden')}>Ronde 2</th></tr></thead>
-              <tbody>{gs.filter(o => o.p.kind !== 'gym').map(rij)}</tbody>
-            </table>
-          </Card>
-          {gerard.length > 0 && (
-            <Card className="p-4">
-              <h3 className="text-[1.125rem] font-extrabold">Meester Gerard, na Justin ronde 2</h3>
-              <p className="mt-0.5 text-[14.5px] text-muted">Je kiest er één, in de school van Hoonhorst.</p>
-              <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
-                {gerard.map(r => <li key={r[2]} className="flex items-center gap-2"><MonSprite name={r[2]} size={40} /><span><Mon name={r[2]} /> <span className="text-[13px] tabular-nums text-muted">Lv {r[3]}</span></span></li>)}
-              </ul>
+      <div className="grid items-start gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))]">
+        {x.lijst.map(g => {
+          const rows = D.trainers.filter(r => r[11] === g.trainer)
+          return (
+            <Card key={g.naam} className="overflow-hidden">
+              <div className="flex items-start gap-4 p-4">
+                <span className="grid size-[88px] shrink-0 place-items-center rounded-xl bg-soft"><TrainerSprite name={g.sprite} size={80} /></span>
+                <div className="min-w-0">
+                  <h3 className="text-[1.375rem] font-extrabold leading-tight">{g.naam}</h3>
+                  <p className="text-[14.5px] text-muted">{g.plek}. {g.open}.</p>
+                  <p className="mt-1.5 text-[15px]">{g.tekst}</p>
+                </div>
+              </div>
+              <Strook label="Beloning" className="!rounded-none">{g.beloning.map((b, i) => <span key={b}>{i > 0 && ' en '}{b === 'Spiritomb' ? <>een ei met <Mon name="Spiritomb" className="!text-enamel-ink" /></> : b}</span>)}</Strook>
+              {rows.length > 0 && <TrainerTeam rows={rows} />}
             </Card>
-          )}
-        </div>
+          )
+        })}
       </div>
+    </>
+  )
+}
+
+function Cafes() {
+  const { D } = useData()
+  const x = D.extra.cafes
+  const winkel = 'Zwolle – BP-winkel'
+  const waren = D.shops.filter(r => r[1] === winkel)
+  /* Opeenvolgende badges met hetzelfde aantal BP samennemen; de laatste trede is na de League. */
+  const treden = []
+  x.bp.slice(0, 8).forEach((bp, i) => { const t = treden.at(-1); t?.bp === bp ? (t.tot = i + 1) : treden.push({ van: i + 1, tot: i + 1, bp }) })
+  const kop = 'border-b border-line bg-soft px-3.5 py-2.5 text-[1.125rem] font-extrabold'
+  const rij = 'flex items-baseline justify-between gap-4 border-b border-line px-3.5 py-2 last:border-b-0'
+  return (
+    <>
+      <Section title={x.titel} text={x.tekst} />
+      <div className="grid items-start gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+        <Card className="overflow-hidden"><h3 className={kop}>De zes cafés</h3>
+          <ul className="m-0 list-none p-0">{x.lijst.slice().sort((a, b) => a.badge - b.badge).map(c => <li key={c.naam} className={cx(rij, 'items-center')}><span><b>{c.naam}</b><span className="block text-[14px] text-muted">{c.plaats}</span></span><BadgePill b={c.badge} /></li>)}</ul>
+        </Card>
+        <Card className="overflow-hidden"><h3 className={kop}>BP per winst</h3>
+          <ul className="m-0 list-none p-0">
+            {treden.map(t => <li key={t.van} className={rij}><span>{t.van} {t.tot - t.van > 1 ? 'tot' : 'en'} {t.tot} badges</span><b className="tabular-nums">{t.bp} BP</b></li>)}
+            <li className={rij}><span>Na de League</span><b className="tabular-nums">{x.bp[8]} BP</b></li>
+          </ul>
+        </Card>
+        <Card className="overflow-hidden"><h3 className={kop}>BP-winkel, Grote Markt in Zwolle</h3>
+          <ul className="m-0 list-none p-0">{waren.map(r => <li key={r[2]} className={rij}><span className="font-semibold">{r[2]}</span><b className="whitespace-nowrap tabular-nums">{r[3]}</b></li>)}</ul>
+          <p className="border-t border-line px-3.5 py-2.5 text-[14.5px]"><Sprong onClick={() => naarWinkel(winkel)}>Bekijk met omschrijvingen</Sprong></p>
+        </Card>
+      </div>
+    </>
+  )
+}
+
+function Duo() {
+  const { D } = useData()
+  const x = D.extra.duo
+  const [finale, setFinale] = useState(false)
+  return (
+    <>
+      <Section title={x.titel} text={x.tekst} />
+      {x.partners.map(p => {
+        const tegen = trainersWaar(D, r => p.tegen.includes(r[11]))
+        /* Het tweede duogevecht is de finale van het verhaal. */
+        if (tegen[0]?.[0][0] === 8 && !finale) return <button key={p.naam} type="button" onClick={() => setFinale(true)} className={knopVol}><LuEye aria-hidden />Toon het duogevecht van de finale (spoiler)</button>
+        return (
+          <section key={p.naam} className="mb-8">
+            <div className="mb-3 flex items-center gap-3"><TrainerSprite name={p.naam} size={80} />
+              <div><h3 className="text-[1.375rem] font-extrabold leading-tight">Samen met {p.naam}</h3><p className="text-[14.5px] text-muted">{tegen[0]?.[0][1]}. Dit team brengt {p.naam} mee.</p></div></div>
+            <Team team={p.team} />
+            <h4 className="mb-2.5 mt-5 text-[1.125rem] font-extrabold">Jullie tegenstanders</h4>
+            <div className="grid items-start gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))]">
+              {tegen.map(rows => <TrainerCard key={rows[0][11]} rows={rows} level={5} />)}
+            </div>
+          </section>
+        )
+      })}
     </>
   )
 }
 
 export default function Extra() {
+  const { D } = useData()
+  const { wadden, gebieden } = D.extra
   return (
     <>
-      <PageHead title="Extra's" text="Wat je naast de gymroute kunt doen: de drie weervogels, het geheime grotje van Big Zorin en alles na de Champion." />
-      <Vogels />
-      <Zorin />
-      <Postgame />
-      <p className="mt-10 text-[14.5px] text-muted">Startopties, coaches en andere tips staan op <a href="#start" className="font-semibold text-ink underline decoration-line underline-offset-[3px] hover:decoration-knoop">Start</a>.</p>
+      <PageHead title="Extra's" text="Alles naast de gymroute: eilanden, cafés, verborgen trainers en de duogevechten met je rivalen." />
+      <Section title={wadden.titel} text={wadden.tekst} className="!mt-0" />
+      <Plekken lijst={wadden.eilanden} />
+      <Section title={gebieden.titel} text={gebieden.tekst} />
+      <Plekken lijst={gebieden.lijst} />
+      <Cafes />
+      <Geheim />
+      <Duo />
     </>
   )
 }

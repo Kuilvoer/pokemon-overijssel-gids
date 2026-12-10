@@ -89,7 +89,7 @@ export const Pill = ({ tone, children }) => (
       : tone === 'g' ? 'border-knoop bg-knoop text-white dark:text-paper' : tone === 'y' ? 'border-sign bg-sign text-[#0d2633]'
       : tone === 'b' ? 'border-water bg-water text-white dark:text-paper' : 'border-line bg-soft')}>{children}</span>
 )
-export const BadgePill = ({ b }) => <Pill tone="g">{b === 0 ? 'Start' : `${b} badge${b > 1 ? 's' : ''}`}</Pill>
+export const BadgePill = ({ b }) => <Pill tone="g">{b === 0 ? 'Start' : b === 9 ? 'Na de League' : `${b} badge${b > 1 ? 's' : ''}`}</Pill>
 
 const linkCls = 'cursor-pointer text-left font-semibold underline decoration-knoop/45 decoration-[1.5px] underline-offset-[3px] hover:text-knoop hover:decoration-knoop'
 export function Mon({ name, className }) {
@@ -125,10 +125,21 @@ export function Linkified({ text }) {
   return <>{out}</>
 }
 
-/* Station op de lijnenkaart. line: 'route' | 'league'; active: gevulde overstapcirkel. */
+/* Station op de lijnenkaart. line: 'route' | 'league' | 'wereld'; active: gevulde overstapcirkel. */
 export const Station = ({ children, line = 'route', active, size = 40, className }) => (
   <span className={cx('station', line === 'league' && 'league', active && 'overstap', className)}
-    style={{ width: size, height: size, fontSize: Math.round(size * 0.36), '--c': line === 'league' ? 'var(--line-naslag)' : 'var(--line-route)' }}>{children}</span>
+    style={{ width: size, height: size, fontSize: Math.round(size * 0.36), '--c': line === 'league' ? 'var(--line-naslag)' : `var(--line-${line})` }}>{children}</span>
+)
+
+/* Beloningsbalk: geel label op email. */
+export const Strook = ({ label, children, className }) => (
+  <div className={cx('flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-enamel px-4 py-3 text-enamel-ink', className)}>
+    <b className="text-sign">{label}</b><span>{children}</span>
+  </div>
+)
+/* Knop die eruitziet als link, voor sprongen met filters. */
+export const Sprong = ({ onClick, children }) => (
+  <button type="button" onClick={onClick} className={linkCls}>{children}</button>
 )
 
 export function PageHead({ title, text }) {
@@ -189,7 +200,7 @@ export function SelectField({ label, value, onChange, options }) {
     </label>
   )
 }
-export const badgeOpts = [['', 'Alle badges'], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => [String(n), n === 0 ? 'Start (0 badges)' : `Na ${n} badge${n > 1 ? 's' : ''}`])]
+export const badgeOpts = [['', 'Alle badges'], ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [String(n), n === 9 ? 'Na de League' : n === 0 ? 'Start (0 badges)' : `Na ${n} badge${n > 1 ? 's' : ''}`])]
 export const optsOf = (arr, i, all) => [['', all], ...[...new Set(arr.map(r => r[i]))].filter(has).sort((a, b) => String(a).localeCompare(String(b), 'nl')).map(v => [v, v])]
 export const typeOpts = [['', 'Alle types'], ...Object.keys(TC).map(t => [t, t])]
 export const Count = ({ children }) => <p className="mb-3.5 text-sm tabular-nums text-muted">{children}</p>

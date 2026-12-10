@@ -15,7 +15,7 @@ const isReward = t => t[0] === 'Na de badge'
 const spread = s => s.replace(/(\d+) (\w+)/g, '$1\u00a0$2')
 
 /* Team: tabel op brede schermen, kaarten op mobiel. */
-function Team({ team }) {
+export function Team({ team }) {
   const mons = team.filter(t => !isReward(t))
   const th = 'whitespace-nowrap border-b border-line bg-soft px-3 py-2 text-left text-[13px] font-semibold'
   const td = 'border-b border-line px-3 py-2.5 align-middle'
@@ -80,7 +80,7 @@ function Picker({ gs, sel, set }) {
 
 export function TrainerTeam({ rows }) {
   const wide = useWide()
-  /* Kolommen Item en Ability alleen als iemand in het team er een heeft; anders vallen de moves uit de kaart. */
+  /* Item en ability delen één kolom, alleen als iemand er een heeft; anders vallen de moves uit de kaart. */
   const item = rows.some(r => has(r[8])), abil = rows.some(r => has(r[9]))
   if (!wide) return (
     <ul className="m-0 list-none divide-y divide-line p-0">
@@ -98,16 +98,15 @@ export function TrainerTeam({ rows }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">
-        <thead><tr>{['Pokémon', 'Lv', 'Type', item && 'Item', abil && 'Ability', 'Moves'].filter(Boolean).map(h => <th key={h} className={cx('whitespace-nowrap border-b border-line bg-soft/60 px-3 py-1.5 text-[13px] font-semibold', h === 'Lv' ? 'text-right' : 'text-left')}>{h}</th>)}</tr></thead>
+        <thead><tr>{['Pokémon', 'Lv', 'Type', (item || abil) && (!abil ? 'Item' : !item ? 'Ability' : 'Item · ability'), 'Moves'].filter(Boolean).map(h => <th key={h} className={cx('whitespace-nowrap border-b border-line bg-soft/60 px-2.5 py-1.5 text-[13px] font-semibold', h === 'Lv' ? 'text-right' : 'text-left')}>{h}</th>)}</tr></thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={i} className="align-top">
-              <td className="border-b border-line px-3 py-2 last:border-0"><div className="flex items-center gap-2"><MonSprite name={r[4]} size={36} /><Mon name={r[4]} /></div></td>
-              <td className="border-b border-line px-3 py-2 text-right tabular-nums">{r[5]}</td>
-              <td className="border-b border-line px-3 py-2"><div className="flex flex-col items-start gap-1"><Types a={r[6]} b={r[7]} /></div></td>
-              {item && <td className="border-b border-line px-3 py-2 text-[13.5px] text-muted">{has(r[8]) ? r[8] : ''}</td>}
-              {abil && <td className="border-b border-line px-3 py-2">{has(r[9]) ? <AbilLink name={r[9]} /> : ''}</td>}
-              <td className="min-w-[150px] border-b border-line px-3 py-2"><MoveList list={r[10]} /></td>
+              <td className="border-b border-line px-2.5 py-2 last:border-0"><div className="flex items-center gap-2"><MonSprite name={r[4]} size={36} /><Mon name={r[4]} /></div></td>
+              <td className="border-b border-line px-2.5 py-2 text-right tabular-nums">{r[5]}</td>
+              <td className="border-b border-line px-2.5 py-2"><div className="flex flex-col items-start gap-1"><Types a={r[6]} b={r[7]} /></div></td>
+              {(item || abil) && <td className="border-b border-line px-2.5 py-2 text-[13.5px]">{has(r[8]) && <div className="text-muted">{r[8]}</div>}{has(r[9]) && <AbilLink name={r[9]} />}</td>}
+              <td className="min-w-[130px] border-b border-line px-2.5 py-2"><MoveList list={r[10]} /></td>
             </tr>
           ))}
         </tbody>
@@ -178,6 +177,8 @@ export default function Gyms() {
   tr.forEach(r => { if (r[11] !== k) { byT.push([]); k = r[11] } byT[byT.length - 1].push(r) })
   const items = p.kind === 'gym' ? D.items.filter(r => r[1] === gymLoc && r[4] !== 'Postgame-beloning') : []
   const postStarter = later && p.kind === 'gym' ? D.items.find(r => r[1] === gymLoc && r[4] === 'Postgame-beloning') : null
+  const types = p.kind === 'gym' ? null : D.extra.e4types[p.leader]
+  const tip = p.kind === 'gym' && !later ? D.extra.gymtips[p.n] : null
   const role = p.kind === 'gym' ? `Gymleider van ${p.city}` : p.kind === 'e4' ? `Elite Four, lid ${p.n}` : 'Champion'
   return (
     <>
@@ -188,12 +189,14 @@ export default function Gyms() {
         <div className="min-w-0 flex-1">
           <h2 className="text-[1.75rem] font-extrabold leading-tight sm:text-[2.25rem]">{p.leader}</h2>
           <p className="mt-1 text-muted">{role}.{p.kind === 'gym' ? ` Type: ${p.focus}.` : ''}</p>
+          {types && <div className="mt-2"><Types a={types[0]} b={types[1]} /></div>}
           <div className="mt-2.5 flex flex-wrap gap-2">
             {p.badge && <Pill tone="g">{p.badge}</Pill>}
             <Pill tone="cap">level cap {p.cap}</Pill>
           </div>
         </div>
       </Card>
+      {tip && <p className="mb-5 max-w-[70ch]"><b>De puzzel:</b> {tip}</p>}
       {g.rematch && <Ronde g={g} p={p} ronde={later ? 1 : 0} set={set} />}
       <Team team={later ? g.rematch : g.team} />
       {postStarter && (

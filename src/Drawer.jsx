@@ -61,7 +61,7 @@ function MonDetail({ name }) {
       <Sec title="Waar te krijgen">
         <p className="mb-2.5">{r[16]}</p>
         {wild.length > 0 && <Tbl><thead><tr><th className={th}>Locatie</th><th className={th}>Methode</th><th className={th}>Lv</th><th className={cx(th, 'text-right')}>Kans</th><th className={th}>Badges</th></tr></thead>
-          <tbody>{wild.map((w, i) => <tr key={i}><td className={td}>{w[1]}</td><td className={cx(td, 'text-[13.5px] text-muted')}>{w[2]}</td><td className={cx(td, 'tabular-nums')}>{w[6] === w[7] ? w[6] : `${w[6]}–${w[7]}`}</td><td className={cx(td, 'text-right tabular-nums')}>{pct(w[8])}</td><td className={td}>{w[0]}</td></tr>)}</tbody></Tbl>}
+          <tbody>{wild.map((w, i) => <tr key={i}><td className={td}>{w[1]}</td><td className={cx(td, 'text-[13.5px] text-muted')}>{w[2]}</td><td className={cx(td, 'tabular-nums')}>{w[6] === w[7] ? w[6] : `${w[6]}–${w[7]}`}</td><td className={cx(td, 'text-right tabular-nums')}>{w[8] == null ? '—' : pct(w[8])}</td><td className={td}>{w[0] === 9 ? 'League' : w[0]}</td></tr>)}</tbody></Tbl>}
       </Sec>
       <Trainers name={name} />
       {learn && <Sec title="Leerset"><LearnTable rows={learn} /></Sec>}
@@ -129,7 +129,7 @@ export default function Drawer() {
     <>
       <div onClick={close} className={cx('fixed inset-0 z-50 bg-[#081b26]/55 transition-opacity', cur ? 'opacity-100 duration-[280ms] ease-[var(--ease-out)]' : 'pointer-events-none opacity-0 duration-200 ease-[var(--ease-in-out)]')} />
       <aside ref={ref} role="dialog" aria-modal="true" aria-label="Details" aria-hidden={!cur} inert={!cur}
-        className={cx('fixed inset-y-0 right-0 z-[60] w-full max-w-[640px] overflow-auto overscroll-contain border-l border-line bg-paper shadow-[-16px_0_40px_-20px_rgba(8,27,38,.5)] transition-[translate] will-change-[translate]', cur ? 'translate-x-0 duration-[280ms] ease-[var(--ease-out)]' : 'translate-x-[102%] duration-200 ease-[var(--ease-in-out)]')}>
+        className={cx('fixed inset-y-0 right-0 z-[60] w-full max-w-[640px] overflow-auto overscroll-contain border-l border-line bg-paper transition-[translate] will-change-[translate]', cur ? 'translate-x-0 shadow-[-16px_0_40px_-20px_rgba(8,27,38,.5)] duration-[280ms] ease-[var(--ease-out)]' : 'translate-x-[102%] duration-200 ease-[var(--ease-in-out)]')}>
         <div className="sticky top-0 z-10 flex justify-between gap-2 border-b border-line bg-paper px-3.5 py-2.5">
           <button type="button" onClick={back} className={cx(btn, detail.length < 2 && 'invisible')}><LuArrowLeft aria-hidden />Terug</button>
           <button ref={closeBtn} type="button" onClick={close} className={btn}><LuX aria-hidden />Sluiten</button>

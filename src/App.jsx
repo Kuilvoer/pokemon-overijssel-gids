@@ -10,13 +10,16 @@ import Trainers from './views/Trainers.jsx'
 import { Wild, Items, Shops } from './views/World.jsx'
 import { Dex, Learn, Tms, Moves, Abilities } from './views/Reference.jsx'
 import Extra from './views/Extra.jsx'
+import Plan from './views/Plan.jsx'
+import Postgame from './views/Postgame.jsx'
+import Bijzonder from './views/Bijzonder.jsx'
 
 const NAV = [
-  ['Route', 'route', [['start', 'Start', () => ''], ['gyms', 'Gyms & League', d => d.D.gyms.length], ['trainers', 'Trainers', d => new Set(d.D.trainers.map(r => r[11])).size], ['extra', "Extra's", d => d.D.wild.filter(r => r[2] === 'Eenmalig').length]]],
-  ['Wereld', 'wereld', [['wild', 'Wilde Pokémon', d => new Set(d.D.wild.map(r => r[1])).size], ['items', 'Items', d => d.D.items.length], ['winkels', 'Winkels', d => new Set(d.D.shops.map(r => r[1])).size]]],
+  ['Route', 'route', [['start', 'Start', () => ''], ['stappen', 'Stappenplan', d => d.D.extra.route.stappen.length], ['gyms', 'Gyms & League', d => d.D.gyms.length], ['trainers', 'Trainers', d => new Set(d.D.trainers.map(r => r[11])).size], ['extra', "Extra's", () => ''], ['postgame', 'Na de League', () => '']]],
+  ['Wereld', 'wereld', [['wild', 'Wilde Pokémon', d => new Set(d.D.wild.map(r => r[1])).size], ['bijzonder', 'Bijzondere Pokémon', d => d.D.wild.filter(r => r[8] == null).length], ['items', 'Items', d => d.D.items.length], ['winkels', 'Winkels', d => new Set(d.D.shops.map(r => r[1])).size]]],
   ['Naslag', 'naslag', [['pokedex', 'Pokédex', d => d.D.dex.length], ['leersets', 'Leersets', d => d.learnBy.size], ['tms', "TM's en HM's", d => d.D.tms.length], ['moves', 'Moves', d => d.D.moves.length], ['abilities', 'Abilities', d => d.D.abil.length]]],
 ]
-const VIEWS = { start: Start, gyms: Gyms, trainers: Trainers, extra: Extra, wild: Wild, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }
+const VIEWS = { start: Start, stappen: Plan, gyms: Gyms, trainers: Trainers, extra: Extra, postgame: Postgame, wild: Wild, bijzonder: Bijzonder, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }
 
 function Brand({ className }) {
   const { versie } = useData()
@@ -81,6 +84,11 @@ function GlobalSearch() {
     d.D.moves.forEach(r => a.push({ t: 'move', n: r[0], e: 'Move, ' + r[1], k: norm(r[0]) }))
     d.D.abil.forEach(r => a.push({ t: 'abil', n: r[0], e: 'Ability', k: norm(r[0]) }))
     ;[...new Set(d.D.items.map(r => r[2]))].filter(n => !d.dexMap.has(n)).forEach(n => a.push({ t: 'item', n, e: 'Item', k: norm(n) }))
+    const gevonden = new Set(d.D.items.map(r => r[2]))
+    ;[...new Set(d.D.shops.map(r => r[2]))].filter(n => !gevonden.has(n)).forEach(n => a.push({ t: 'winkel', n, e: 'In de winkel', k: norm(n) }))
+    const x = d.D.extra
+    ;[['stappen', 'Stappenplan', 'Route'], ['extra', x.wadden.titel, "Extra's"], ['extra', x.cafes.titel, "Extra's"], ['extra', x.duo.titel, "Extra's"], ['postgame', 'Rematches', 'Na de League'], ['postgame', x.mega.titel, 'Na de League'],
+      ['bijzonder', 'Bijzondere Pokémon', 'Wereld'], ...x.cafes.lijst.map(c => ['extra', c.naam, 'Café in ' + c.plaats])].forEach(([view, n, e]) => a.push({ t: 'view', view, n, e, k: norm(n) }))
     d.D.gyms.map(parseGym).forEach((p, sel) => {
       const e = p.kind === 'gym' ? `Gym ${p.n}, ${p.city}` : p.kind === 'e4' ? `Elite Four ${p.n}` : 'Champion'
       a.push({ t: 'gym', n: p.leader, e, sel, k: norm(p.leader) })
@@ -104,6 +112,8 @@ function GlobalSearch() {
   const pick = h => {
     setOpenList(false); setQ(''); input.current?.blur()
     if (h.t === 'item') go('items', 'items', { q: h.n, l: '', h: '', b: '' })
+    else if (h.t === 'winkel') go('winkels', 'shops', { q: h.n, l: '', b: '' })
+    else if (h.t === 'view') location.hash = h.view
     else if (h.t === 'gym') go('gyms', 'gym', { sel: h.sel })
     else if (h.t === 'loc') go('wild', 'wild', { l: h.n, q: '', m: '', b: '' })
     else if (h.t === 'trainer') go('trainers', 'trainers', { q: h.n, b: '', l: '', s: '' })

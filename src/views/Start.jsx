@@ -1,5 +1,6 @@
 import { BASE, presetFilters, useData } from '../store.jsx'
 import { Card, Mon, Pill, Section, Station, TC, TypeChip, tyc } from '../ui.jsx'
+import { VolgendDoel, useVoortgang } from './Plan.jsx'
 
 /* De gymlijn: koraal langs acht gyms, geel naar de League. Elke halte opent dat team. */
 function Route() {
@@ -48,10 +49,27 @@ function TypeSpread() {
   )
 }
 
+const WAAR = [
+  ['stappen', 'Stappenplan', 'Het verhaal op volgorde, met level cap en je eigen voortgang'],
+  ['gyms', 'Gyms & League', 'Teams van alle 8 gymleiders, de Elite Four en de Champion, ook de rematches'],
+  ['trainers', 'Trainers', 'Alle andere trainers per locatie, met items en moves'],
+  ['extra', "Extra's", 'Waddeneilanden, cafés, verborgen trainers en duogevechten'],
+  ['postgame', 'Na de League', 'Rematches, Mega Evolutie en de slotbaas'],
+  ['wild', 'Wilde Pokémon', 'Gras, surfen en vissen per locatie, met levels en kansen'],
+  ['bijzonder', 'Bijzondere Pokémon', 'Dertien Pokémon op een vaste plek en de drie weervogels'],
+  ['items', 'Items', 'Item balls, verstopte items, cadeaus en gymbeloningen'],
+  ['winkels', 'Winkels', 'Wat elke Poké Mart verkoopt, en de BP-winkel'],
+  ['pokedex', 'Pokédex', 'Types, stats en abilities van alle Pokémon die je kunt krijgen'],
+  ['leersets', 'Leersets', 'Level-up moves per Pokémon'],
+  ['tms', "TM's en HM's", 'Waar je ze krijgt'],
+  ['moves', 'Moves', 'Type, kracht, nauwkeurigheid en PP'],
+  ['abilities', 'Abilities', 'Uitleg van alle abilities'],
+]
 const HERO = [640, 1024, 1600, 2400]
 
 export default function Start() {
   const { D, tips, jos, versie } = useData()
+  const voortgang = useVoortgang()
   const trainers = new Set(D.trainers.map(r => r[11])).size
   const facts = [[D.dex.length, 'Pokémon'], [trainers, 'trainers'], [new Set(D.wild.map(r => r[1])).size, 'vangplekken'], [D.moves.length, 'moves']]
   return (
@@ -80,6 +98,18 @@ export default function Start() {
         </div>
       </section>
 
+      <div className="mt-8"><VolgendDoel {...voortgang} link /></div>
+
+      <Section title={`Nieuw in versie ${versie}`} />
+      <ul className="m-0 grid list-none gap-x-10 p-0 md:grid-cols-2">
+        {D.extra.nieuw.map(([kop, tekst, view]) => (
+          <li key={kop} className="border-t border-line py-3.5">
+            <h3 className="text-[1.125rem] font-extrabold"><a href={`#${view}`} className="underline decoration-knoop/45 decoration-[1.5px] hover:text-knoop hover:decoration-knoop">{kop}</a></h3>
+            <p className="mt-0.5 max-w-[60ch]">{tekst}</p>
+          </li>
+        ))}
+      </ul>
+
       <Section title="Handig om te weten" />
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]">
         {tips.map(r => (
@@ -102,7 +132,7 @@ export default function Start() {
 
       <Section title="Wat staat waar" />
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
-        {[['gyms', 'Gyms & League', 'Teams van alle 8 gymleiders, de Elite Four en de Champion, ook de rematches'], ['extra', "Extra's", 'De weervogels van Salland, Big Zorin en de postgame'], ['trainers', 'Trainers', 'Alle andere trainers per locatie, met items en moves'], ['wild', 'Wilde Pokémon', 'Gras, surfen en vissen per locatie, met levels en kansen'], ['items', 'Items', 'Item balls, verstopte items, cadeaus en gymbeloningen'], ['winkels', 'Winkels', 'Wat elke Poké Mart verkoopt'], ['pokedex', 'Pokédex', 'Types, stats en abilities van alle Pokémon die je kunt krijgen'], ['leersets', 'Leersets', 'Level-up moves per Pokémon'], ['tms', "TM's en HM's", 'Waar je ze krijgt'], ['moves', 'Moves', 'Type, kracht, nauwkeurigheid en PP'], ['abilities', 'Abilities', 'Uitleg van alle abilities']].map(([h, t, d]) => (
+        {WAAR.map(([h, t, d]) => (
           <a key={h} href={`#${h}`} className="block rounded-xl border border-line bg-card px-4 py-3.5 no-underline transition-colors hover:border-knoop">
             <b className="block text-[1.125rem] font-extrabold">{t}</b><span className="text-[14.5px] text-muted">{d}</span>
           </a>

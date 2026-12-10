@@ -12,7 +12,7 @@ Nederlandstalige spelers van Pokémon Overijssel, een ROM-hack van Pokémon Emer
 
 ## Product Purpose
 
-De officiële, complete gids bij versie 1.0 van de game: teams van alle gyms, de Elite Four en de Champion, trainers, wilde Pokémon, items, winkels, Pokédex, leersets, TM's en HM's, moves en abilities. De gids is geslaagd als een speler binnen een paar seconden het antwoord vindt en daarna weer verder speelt.
+De officiële, complete gids bij versie 2.0 van de game: teams van alle gyms, de Elite Four en de Champion, trainers, wilde Pokémon, items, winkels, Pokédex, leersets, TM's en HM's, moves en abilities. De gids is geslaagd als een speler binnen een paar seconden het antwoord vindt en daarna weer verder speelt.
 
 ## Positioning
 
@@ -27,7 +27,7 @@ De gids is gemaakt door de maker van de game zelf (Rody Damman). Alle gegevens k
 
 ## Capabilities and Constraints
 
-- Statische site: React 19 + Tailwind CSS 4 + Vite. Alle gegevens in `public/data.json`, afgeleid uit `Excel.xlsx` (versie 1.0).
+- Statische site: React 19 + Tailwind CSS 4 + Vite. Alle gegevens in `public/data.json`, gemaakt uit de broncode van de game (tag `hh-v2.0`).
 - Elf views met hash-routing: Start, Gyms & League, Trainers, Wilde Pokémon, Items, Winkels, Pokédex, Leersets, TM's en HM's, Moves, Abilities. Globale zoekfunctie en een detailpaneel (drawer) voor Pokémon, moves en abilities.
 - Hosting: GitHub Pages (statisch; mogelijk is een base-pad nodig in de Vite-config).
 - De ROM (`*.gba`) komt nooit in git, `public/` of `dist/`. Sprites worden er lokaal uit geëxtraheerd naar `public/sprites/`.
