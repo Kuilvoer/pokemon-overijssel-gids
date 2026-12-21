@@ -97,7 +97,7 @@
   ],
   [
    "DexNav",
-   "Krijg je tijdens de excursie op Route 7. Druk op R in het gras om te zien welke Pokémon er zitten en sluip er langzaam naartoe. Zo vind je soms een zeldzame aanval of een verborgen ability. Met de startoptie DEXNAV: ALLES zie je ook soorten die je nog niet kent."
+   "Krijg je tijdens de excursie op Route 7. Druk op R in het gras om te zien welke Pokémon er zitten en sluip er langzaam naartoe. Zo vind je soms een zeldzame aanval of een verborgen ability. Hoe langer je reeks, hoe meer de balk laat zien als je dichtbij bent: de sterren zijn perfecte IV's, vanaf een reeks van 5 zie je de eitjesmove en vanaf 10 ook de ability, met (HA) als het de verborgen is, en het item. Met de startoptie DEXNAV: ALLES zie je ook soorten die je nog niet kent."
   ],
   [
    "Dag en nacht",
@@ -109,11 +109,19 @@
   ],
   [
    "Verliezen",
-   "Kost geen geld. Je wordt teruggezet bij het laatste Pokécenter."
+   "Kost geen geld. Je wordt teruggezet bij het laatste Pokécenter. Tijdens de excursie naar de Moezenbelt vangt Meester Gerard je op."
   ],
   [
    "Bessen",
-   "Langs elke route en op de Lemelerberg staan besbomen. Hoe verder je bent, hoe beter de bessen. Ze staan ook op de kaart."
+   "Langs elke route en op de Lemelerberg staan besbomen. Hoe verder je bent, hoe beter de bessen. Ze staan ook op de kaart. Elke boom staat op een bruin stukje aarde; na het plukken blijft dat liggen en daar plant je een nieuwe bes."
+  ],
+  [
+   "IV's en EV's",
+   "Open de samenvatting van een Pokémon en ga naar de stats-pagina. Met A wissel je tussen de stats, de IV's en de EV's, als getallen."
+  ],
+  [
+   "Vissen",
+   "Na \"Beet!\" wacht het spel tot je op A drukt. Spelen op fast forward is dus geen probleem."
   ],
   [
    "Volgende Pokémon",

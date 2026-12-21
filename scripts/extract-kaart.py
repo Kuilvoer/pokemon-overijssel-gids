@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tekent de wereldkaart en alle losse buitenkaarten uit de game (echte tiles) naar public/kaart/.
 
-Gebruik (vanuit ov-site):  python3 scripts/extract-kaart.py [--tag hh-v3.0]
+Gebruik (vanuit ov-site):  python3 scripts/extract-kaart.py [--tag hh-v3.1]
 
 De game-repo blijft onaangeroerd: een `git archive` van de tag gaat naar .cache/, met de eigen tekenaar
 van de game (tools/render_map.py). Schrijft:
@@ -71,7 +71,7 @@ def zet_losse(maps):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--tag", default="hh-v3.0")
+    p.add_argument("--tag", default="hh-v3.1")
     a = p.parse_args()
     root = bron(a.tag)
     rm = laad("render_map", root / "tools/render_map.py")
