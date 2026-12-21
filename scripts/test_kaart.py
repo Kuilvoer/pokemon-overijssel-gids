@@ -8,7 +8,9 @@ PUB = Path(__file__).resolve().parent.parent / "public"
 D = json.loads((PUB / "data.json").read_text(encoding="utf-8"))
 K = json.loads((PUB / "kaart/kaart.json").read_text(encoding="utf-8"))
 PLEK = {p["naam"]: p for p in K["plekken"]}
-BINNEN = {"Stroomhal (Route 12)", "IJskelder (Route 6)", "Ruïne (zandgroeve)"}
+BINNEN = {"Dassenburcht (Route 1)", "Bunker (Terschelling)", "Slenkgrot (Engelsmanplaat)", "Victory Road 1 (Holterberg)",
+          "Victory Road 2 (Holterberg)", "Lemelerberg – top", "Bellingeweer (na badge 7)",
+          "Stroomhal (Route 12)", "IJskelder (Route 6)", "Ruïne (zandgroeve)"}
 
 
 class Kaart(unittest.TestCase):

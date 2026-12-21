@@ -34,10 +34,18 @@ BIJZONDER = {  # binnenkaarten met een eigen naam
     "HH_Ruine": ("Ruïne (zandgroeve)", "HH_Zandgroeve"),
     "HH_Peperbus": ("Peperbus (Zwolle)", "Zwolle"),
     "HH_Rechteren": ("Kasteel Rechteren (Route 9)", "HH_Route9"),
+    "HH_Bunker": ("Bunker (Terschelling)", "HH_Terschelling"),
+    "HH_Slenkgrot": ("Slenkgrot (Engelsmanplaat)", "HH_Engelsmanplaat"),
+    "HH_Dassenburcht": ("Dassenburcht (Route 1)", "HH_Route1"),
+    "HH_Lemelertop": ("Lemelerberg – top", "Lemelerberg"),
+    "HH_Holterberg1": ("Victory Road 1 (Holterberg)", "HH_Leagueweg"),
+    "HH_Holterberg2": ("Victory Road 2 (Holterberg)", "HH_Leagueweg"),
+    "HH_Holterberg3": ("Victory Road 3 (Holterberg)", "HH_Leagueweg"),
 }
+GROTTEN = {"HH_Bunker", "HH_Slenkgrot", "HH_Dassenburcht", "HH_Holterberg1", "HH_Holterberg2"}   # wild op de vloer, niet in gras
 LEAGUE = 9   # 'badges' voor alles wat pas na de eerste League-winst kan
 # Kaarten die later opengaan dan hun wildniveau (tools/wild.py KAART_ZONE): de groeve pas na badge 8, het eiland als Champion
-OPEN_NA = {"HH_Zandgroeve": 8, "HH_Schiermonnikoog": LEAGUE}
+OPEN_NA = {"HH_Zandgroeve": 8, "HH_Schiermonnikoog": LEAGUE, "HH_Engelsmanplaat": LEAGUE}
 LEAGUE_HAL = "EverGrandeCity_PokemonLeague_1F"
 FASE = {"HH_FASE_ONWEER": "onweer", "HH_FASE_BRAND": "stoppelbrand"}
 SOORT_BINNEN = {"Gym": "Gym", "Mart": "Poké Mart", "School": "School", "PokemonCenter_1F": "Pokécenter"}
@@ -88,7 +96,7 @@ KLASSE = {"Team Magma": "Team Beton", "Magma Admin": "Beton-admin", "Magma Leade
 
 def trainer_label(klasse, naam):
     """'Team Magma', 'BETON' -> 'Team Beton' (naamloze bouwvakkers heten niet twee keer Beton)."""
-    k = KLASSE.get(klasse, klasse)
+    k = KLASSE.get(klasse, klasse).removesuffix(" Frlg")
     naam = hs.titel(naam)
     return k if k.endswith(" " + naam) else f"{k} {naam}".strip()
 
@@ -159,7 +167,8 @@ class Gids:
         groepen = self.b.json("data/maps/map_groups.json")
         tr = groepen["gMapGroup_TownsAndRoutes"]
         buiten = tr[tr.index("Hoonhorst"):]
-        binnen = groepen.get("gMapGroup_IndoorHoonhorst", []) + groepen.get("gMapGroup_HoonhorstLegendes", [])
+        binnen = groepen.get("gMapGroup_IndoorHoonhorst", []) + groepen.get("gMapGroup_HoonhorstLegendes", []) \
+            + groepen.get("gMapGroup_HoonhorstRoutehuizen", [])
         secs = {s["id"]: s.get("name", "") for s in self.b.json("src/data/region_map/region_map_sections.json")["map_sections"]}
         zone = _ast_const(self.b, "tools/wild.py", "KAART_ZONE")
         self.kaart, self.id_map = {}, {}
@@ -171,6 +180,9 @@ class Gids:
             self.kaart[n] = {"id": m["id"], "json": m, "sec": secs.get(m["region_map_section"], "")}
         for n in buiten:
             if n not in self.kaart:
+                continue
+            if n == "HH_Waddenzee":      # alleen decor van de vaarscène
+                del self.kaart[n]
                 continue
             k = self.kaart[n]
             r = re.match(r"HH_Route(\d+)$", n)
@@ -190,6 +202,8 @@ class Gids:
                 k["naam"], ouder = BIJZONDER[n]
             else:
                 h = re.match(r"HH_Huis_(\w+?)(\d)$", n)
+                if h and h.group(1) not in self.kaart:      # Zwolle10: huis 10 in Zwolle
+                    h = re.match(r"HH_Huis_(\w+?)(\d\d)$", n) or h
                 if h:
                     ouder, k["naam"] = h.group(1), None
                 else:
@@ -286,6 +300,11 @@ class Gids:
                     uit.append((kaart, m.group(1), naam, variant.get(label)))
         return uit
 
+    def schaalt(self):
+        """Kaarten waar trainers meegroeien met de level cap van de speler (src/hh_schalen.c)."""
+        rel = "src/hh_schalen.c"
+        return set(re.findall(r"MAP_NUM\((\w+)\)", self.b.lees(rel))) if self.b.bestaat(rel) else set()
+
     def trainers(self, gym_ids):
         # Verhaal = rivaal en de kopstukken van Team Beton; gewone Betonwerkers tellen als normale trainers.
         verhaal = {t for t, p in hs.parse_party(self.b.lees("tools/trainers/verhaal.party")).items()
@@ -294,7 +313,7 @@ class Gids:
             if self.b.bestaat(rel):
                 verhaal |= {t for t, p in hs.parse_party(self.b.lees(rel)).items() if p["name"] in ("LOTTE", "GERARD")}
         starters = self.starters()
-        rijen, gezien = [], set()
+        rijen, gezien, schaalt = [], set(), self.schaalt()
         for n, t, naam, variant in self.trainer_battles():
             if naam in ("hh_postgame.inc", "hh_jos.inc", "hh_cafe.inc"):
                 continue     # rematches staan bij Gyms, Jos' trainingsteams op Start, cafégasten op Extra's
@@ -311,6 +330,8 @@ class Gids:
                 noten.append("Dubbelgevecht")
             if t in self.duo:
                 noten.append(f"Duogevecht met {const_titel(self.duo[t])}")
+            if k["id"] in schaalt:
+                noten.append("Level stijgt mee met je cap")
             badge = LEAGUE if min(m["level"] for m in p["mons"]) == 100 else k["badge"]      # slotbaas
             for mon in p["mons"][:3] if t in self.duo and p["half"] else p["mons"]:
                 c, t1, t2, moves = self.team_rij(mon)
@@ -393,7 +414,7 @@ class Gids:
         return uit, ids
 
     def kaiju(self):
-        """{SPECIES_X: {badge, weer}}: vaste Pokémon die de volgende dag terugkomen (src/data/hh_kaiju.h, sinds 2.0)."""
+        """{SPECIES_X: {badge, weer}}: vaste Pokémon die de volgende dag terugkomen (src/data/hh_kaiju.h, )."""
         rel = "src/data/hh_kaiju.h"
         if not self.b.bestaat(rel):
             return {}
@@ -404,17 +425,32 @@ class Gids:
                                        "weer": FASE.get(fase)}
         return uit
 
+    def vroege_tabellen(self):
+        """{MAP_X: badges} voor kaarten die eerst een makkelijke tabel hebben (VROEG in tools/wild.py)."""
+        for n in ast.parse(self.b.lees("tools/wild.py")).body:
+            if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "VROEG":
+                return {ast.literal_eval(k): ast.literal_eval(v.elts[0]) for k, v in zip(n.value.keys, n.value.values)}
+        return {}
+
     # --- wild ---------------------------------------------------------------------------------------------------
     def wild(self):
         d = self.b.json("src/data/wild_encounters.json")["wild_encounter_groups"][0]
         velden = {f["type"]: f for f in d["fields"]}
         rijen = []
+        vroeg = self.vroege_tabellen()
         for e in d["encounters"]:
             n = self.id_map.get(e["map"])
             if n is None:
                 continue
-            k = self.kaart[n]
-            for soort, methode in (("land_mons", "Gras"), ("water_mons", "Surfen"), ("fishing_mons", None)):
+            k, plek, badge = self.kaart[n], self.kaart[n]["naam"], self.kaart[n]["badge"]
+            label = e.get("base_label", "")
+            if vroeg.get(k["id"]) is not None:          # twee tabellen: eerst de vroege, later een sterkere
+                if "_Vroeg" in label:
+                    badge = vroeg[k["id"]]
+                else:
+                    plek = f"{plek} (na badge {badge})"
+            gras = "Gras ('s nachts)" if label.endswith("_Night") else "Grot" if n in GROTTEN else "Gras"
+            for soort, methode in (("land_mons", gras), ("water_mons", "Surfen"), ("fishing_mons", None)):
                 if soort not in e:
                     continue
                 kans = velden[soort]["encounter_rates"]
@@ -432,14 +468,14 @@ class Gids:
                         m = mons[i]
                         c = m["species"]
                         t1, t2 = self.types(c)
-                        rijen.append([k["badge"], k["naam"], naam, self.soort[c]["name"], t1, t2,
+                        rijen.append([badge, plek, naam, self.soort[c]["name"], t1, t2,
                                       m["min_level"], m["max_level"], round(kans[i] / totaal, 4)])
         # eenmalige gevechten (legendarische Pokémon)
         kaiju = self.kaiju()
         for n, k in self.kaart.items():
             for label, r in self.inc_stukken(self.scripts(n)):
                 m = re.search(r"setwildbattle (SPECIES_\w+), (\d+)", r)
-                if not m:
+                if not m or "_Klus" in (label or ""):     # Wooper en Krabby in een klusje: staat bij de missies
                     continue
                 c, lv = m.group(1), int(m.group(2))
                 t1, t2 = self.types(c)
@@ -469,6 +505,9 @@ class Gids:
         def mon(k, c, lv, hoe):
             rijen.append([k["badge"], k["naam"], self.soort[c]["name"], lv, hoe, None])
 
+        bessen = {}
+        if self.b.bestaat("data/scripts/hh_bessen.inc"):
+            bessen = dict(re.findall(r"setberrytree (\w+), BERRY_ID_(\w+)", self.b.lees("data/scripts/hh_bessen.inc")))
         for n, k in self.kaart.items():
             if k.get("soort") == "league":
                 for c in re.findall(r"giveitem (ITEM_\w+)", self.scripts(n)):
@@ -477,6 +516,9 @@ class Gids:
             for o in k["json"].get("object_events", []):
                 if o.get("script") == "Common_EventScript_FindItem":
                     item(k, o["trainer_sight_or_berry_tree_id"], 1, f"Item ball (x {o['x']}, y {o['y']})")
+                boom = bessen.get(o.get("trainer_sight_or_berry_tree_id")) if o["graphics_id"] == "OBJ_EVENT_GFX_BERRY_TREE" else None
+                if boom:
+                    item(k, f"ITEM_{boom}_BERRY", 1, f"Besboom (x {o['x']}, y {o['y']})")
             for b in k["json"].get("bg_events", []):
                 if b.get("type") == "hidden_item":
                     item(k, b["item"], int(b.get("quantity", 1) or 1), f"Verstopt (x {b['x']}, y {b['y']})")
@@ -484,11 +526,12 @@ class Gids:
                 leider, keuze = self.gym_beloning(n)
                 if leider:
                     item(k, leider, 1, "Van de gymleider bij de badge")
+                hoe = f"Gymbeloning (kies 1 van {len(keuze)})"
                 for x in keuze:
                     if x[0] == "item":
-                        item(k, x[1], 1, "Gymbeloning (kies 1 van 3)")
+                        item(k, x[1], 1, hoe)
                     else:
-                        mon(k, x[1], x[2], "Gymbeloning (kies 1 van 3)")
+                        mon(k, x[1], x[2], hoe)
                 continue
             t = self.scripts(n)
             for label, r in self.inc_stukken(t):
@@ -502,6 +545,11 @@ class Gids:
             for c, lv in re.findall(r"givemon (SPECIES_\w+), (\d+)", t):
                 mon(k, c, int(lv), "Krijg je van iemand")
         for naam, tekst in self.hh_inc():
+            if naam == "hh_missies.inc":       # de VVV in elk Pokécenter: één dop per missie, goud als alles af is
+                vvv = {"badge": 0, "naam": "Elk Pokécenter (VVV)"}
+                item(vvv, "ITEM_BOTTLE_CAP", len(re.findall(r"giveitem ITEM_BOTTLE_CAP", tekst)), "Missiebeloning")
+                item(vvv, "ITEM_GOLD_BOTTLE_CAP", 1, "Missiebeloning (alle missies)")
+                continue
             for label, r in self.inc_stukken(tekst):
                 m = re.search(r"giveitem (ITEM_\w+)(?:, (\d+))?", r) or re.search(r"givemon (SPECIES_\w+), (\d+)", r)
                 if not m or not label:
@@ -690,8 +738,8 @@ class Gids:
         waar = defaultdict(list)
         for r in items:
             if re.match(r"^(TM|HM)\d+ – ", r[2]):
-                soort = {"Van de gymleider bij de badge": "gymleider", "Gymbeloning (kies 1 van 3)": "gymbeloning"}.get(
-                    r[4], "verstopt" if r[4].startswith("Verstopt") else "item ball" if r[4].startswith("Item ball")
+                soort = {"Van de gymleider bij de badge": "gymleider", }.get(
+                    r[4], "gymbeloning" if r[4].startswith("Gymbeloning") else "verstopt" if r[4].startswith("Verstopt") else "item ball" if r[4].startswith("Item ball")
                     else "postgame" if r[4] == "Postgame-beloning" else "cadeau")
                 waar[r[2]].append(f"{r[1]} ({soort})")
         for r in shops:
@@ -742,6 +790,8 @@ class Gids:
             x.setdefault("cafes", {}).update(
                 lijst=[{"naam": hs.titel(naam), "plaats": self.kaart[m]["naam"], "badge": self.kaart[m]["badge"]}
                        for m, _, naam in cafes], bp=bp)
+        if "npcs" in x:
+            x["npcs"] = self.npcs(x["npcs"])
         pad = "src/data/battle_partners.party"
         if self.duo and self.b.bestaat(pad):
             teams = hs.parse_party(self.b.lees(pad).replace("=== PARTNER_", "=== TRAINER_"))
@@ -750,6 +800,91 @@ class Gids:
                  "team": [self.mon_rij(m) for m in teams[p.replace("PARTNER_", "TRAINER_")]["mons"]]}
                 for p in sorted(set(self.duo.values()))]
         return x
+
+    # --- NPC's --------------------------------------------------------------------------------------------------
+    def mensen(self):
+        """[(kaart, object)] voor alle figuren op eigen kaarten."""
+        return [(n, o) for n, k in self.kaart.items() for o in k["json"].get("object_events", []) if o.get("script", "0") not in ("0", "0x0")]
+
+    @staticmethod
+    def sprite(o):
+        return re.sub("[^a-z0-9]+", "-", o["graphics_id"].replace("OBJ_EVENT_GFX_", "").lower()).strip("-")
+
+    def plaats(self, n):
+        """Buitenkaart waar een (binnen)kaart bij hoort."""
+        o = self.kaart[n].get("ouder")
+        return self.kaart[o]["naam"] if o in self.kaart else self.kaart[n]["naam"]
+
+    def eerste_zin(self, tekst, label):
+        """-> (naam of None, eerste zinnen) van wat iemand zegt als je hem aanspreekt."""
+        m = re.search(rf"^{label}:+\n(.*?)(?=^\S*_?end\b|\Z)", tekst, re.M | re.S)
+        for lab in re.findall(r"(?:msgbox|message) (\w+)", m.group(1) if m else ""):
+            s = re.search(rf"^{lab}:+\n((?:\s*\.string \".*\"\n?)+)", tekst, re.M)
+            if s:
+                z = re.sub(r"\\[nlp]", " ", "".join(re.findall(r'"(.*)"', s.group(1)))).replace("$", "").strip()
+                z = re.sub(r"\s+", " ", re.sub(r"\{\w+\}", "…", z)).replace("POKéMON", "Pokémon")
+                wie = re.match(r"([A-ZÉË][A-ZÉË' -]+): (.*)", z)
+                naam, z = (wie.group(1).title() if "-" in wie.group(1) else wie.group(1).capitalize(), wie.group(2)) if wie else (None, z)
+                zinnen = re.findall(r"[^.!?]+[.!?]+", z) or [z]
+                z0 = "".join(zinnen[:2]).strip()
+                return naam, re.sub(r"\b[A-ZÉ]{3,}(?: [A-ZÉ]{3,})*\b", lambda w: w.group(0).title(), z0[:1].upper() + z0[1:])
+        return None, None
+
+    def npcs(self, x):
+        """Helpers en missies (vaste tekst, plek en sprite uit de bron) en iedereen die je iets geeft."""
+        mensen = self.mensen()
+        bij = defaultdict(list)
+        for n, o in mensen:
+            bij[o["script"]].append((n, o))
+        genoemd = set()
+        for h in x["helpers"] + x["missies"]:
+            scripts = h.pop("scripts")
+            genoemd.update(scripts)
+            wie = [w for s in scripts for w in bij.get(s, [])]
+            if not wie:                        # oudere tag: deze NPC bestond nog niet
+                self.rapport.append(f"- NPC niet gevonden in de bron: {h['naam']} ({scripts})")
+                continue
+            h["waar"] = list(dict.fromkeys(self.plaats(n) for n, _ in wie))
+            h["sprite"] = self.sprite(wie[0][1])
+            h["badge"] = max(h.get("badge", 0), min(self.kaart[n]["badge"] for n, _ in wie))
+        for lijst in ("helpers", "missies"):
+            x[lijst] = [h for h in x[lijst] if "sprite" in h]
+        gevers = []
+        for script, wie in bij.items():
+            n, o = wie[0]
+            if script in genoemd or self.kaart[n].get("soort") in ("Gym", "league") or re.search("Baas|Gerard|Koffer|Item", script):
+                continue
+            tekst = self.scripts(n)
+            krijg = []
+            for label, r in self.inc_stukken(re.sub(r"^(\w+):(?!:)", r"\1::", tekst, flags=re.M)):
+                if label and (label == script or label.startswith(script + "_")):
+                    m = re.search(r"giveitem (ITEM_\w+)(?:, (\d+))?", r)
+                    if m:
+                        krijg.append({"naam": self.item_naam(m.group(1)), "aantal": int(m.group(2) or 1)})
+                    m = re.search(r"giveegg (SPECIES_\w+)|givemon (SPECIES_\w+), (\d+)", r)
+                    if m:
+                        krijg.append({"naam": self.soort[m.group(1) or m.group(2)]["name"], "lv": int(m.group(3) or 1)})
+            if krijg:
+                naam, zin = self.eerste_zin(tekst, script)
+                k = self.kaart[n]
+                gevers.append({"plaats": self.plaats(n), "binnen": k["soort"] != "buiten", "badge": k["badge"], "naam": naam,
+                               "zegt": zin, "sprite": self.sprite(o), "krijg": krijg})
+        x["gevers"] = sorted(gevers, key=lambda g: (g["badge"], g["plaats"], g["binnen"]))
+        return x
+
+    def jos(self):
+        """Jos' trainingsteams uit de bron: [stat, team] met tot badge 3 een lichter team."""
+        if not self.b.bestaat("data/scripts/hh_jos.inc"):
+            return self.teksten["jos"]
+        inc, uit = self.b.lees("data/scripts/hh_jos.inc"), []
+        team = lambda t: ", ".join(dict.fromkeys(self.soort[self.soort_const(m["species"])]["name"] for m in self.party[t]["mons"]))
+        for i, stat in enumerate(("HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed")):
+            laat = re.search(rf"^Jos_Gevecht{i}:.*?trainerbattle_no_intro (TRAINER_\w+)", inc, re.M | re.S)
+            vroeg = re.search(rf"^Jos_Vroeg{i}:.*?trainerbattle_no_intro (TRAINER_\w+)", inc, re.M | re.S)
+            if not laat or laat.group(1) not in self.party:
+                return self.teksten["jos"]
+            uit.append([stat, team(laat.group(1)) + (f". Tot badge 3: {team(vroeg.group(1))}" if vroeg else "")])
+        return uit
 
     def start(self, gyms, dex):
         t = self.teksten
@@ -762,7 +897,7 @@ class Gids:
             rijen.append([p[0], p[2], p[1], s[0], s[1], caps[i]])
         rijen.append(["League", "Leagueweg", f"Elite Four + Champion {gyms[-1]['title'].split(' · ')[1]}", "—", "—", caps[-1]])
         rijen += [[t["capuitleg"].replace("{cap}", str(caps[-1]))], ["Handig om te weten"], *t["tips"],
-                  ["Jos Bovenmars: trainingsteams"], *t["jos"], [t["bron"].replace("{versie}", versie)]]
+                  ["Jos Bovenmars: trainingsteams"], *self.jos(), [t["bron"].replace("{versie}", versie)]]
         return rijen
 
 

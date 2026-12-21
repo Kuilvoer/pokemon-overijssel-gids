@@ -1,5 +1,5 @@
 import { BASE, presetFilters, useData } from '../store.jsx'
-import { Card, Mon, Pill, Section, Station, TC, TypeChip, tyc } from '../ui.jsx'
+import { Card, Pill, Section, Station, TC, TypeChip, tyc } from '../ui.jsx'
 import { VolgendDoel, useVoortgang } from './Plan.jsx'
 
 /* De gymlijn: koraal langs acht gyms, geel naar de League. Elke halte opent dat team. */
@@ -53,6 +53,7 @@ const WAAR = [
   ['stappen', 'Stappenplan', 'Het verhaal op volgorde, met level cap en je eigen voortgang'],
   ['gyms', 'Gyms & League', 'Teams van alle 8 gymleiders, de Elite Four en de Champion, ook de rematches'],
   ['trainers', 'Trainers', 'Alle andere trainers per locatie, met items en moves'],
+  ['npcs', "NPC's", 'Helpers, missies en wie je iets geeft'],
   ['extra', "Extra's", 'Waddeneilanden, cafés, verborgen trainers en duogevechten'],
   ['postgame', 'Na de League', 'Rematches, Mega Evolutie en de slotbaas'],
   ['kaart', 'Kaart', 'De hele wereld uit de game, met items op hun plek'],
@@ -69,7 +70,7 @@ const WAAR = [
 const HERO = [640, 1024, 1600, 2400]
 
 export default function Start() {
-  const { D, tips, jos, versie } = useData()
+  const { D, tips } = useData()
   const voortgang = useVoortgang()
   const trainers = new Set(D.trainers.map(r => r[11])).size
   const facts = [[D.dex.length, 'Pokémon'], [trainers, 'trainers'], [new Set(D.wild.map(r => r[1])).size, 'vangplekken'], [D.moves.length, 'moves']]
@@ -81,7 +82,7 @@ export default function Start() {
           alt="Titelscherm van Pokémon Overijssel Version: het logo boven een pixel-zonsondergang met een molen aan de rivier"
           className="pixel aspect-[2752/1536] w-full rounded-2xl bg-enamel object-cover" />
         <div className="max-lg:order-3">
-          <h1 className="text-[1.75rem] font-extrabold leading-tight sm:text-[2.25rem]">Alles uit versie {versie} op één plek</h1>
+          <h1 className="text-[1.75rem] font-extrabold leading-tight sm:text-[2.25rem]">Alles over Pokémon Overijssel op één plek</h1>
           <p className="mt-3 max-w-[48ch] text-[1.125rem]">Teams, wilde Pokémon, items, winkels en de volledige Pokédex. Gemaakt om naast je emulator open te hebben.</p>
           <p className="mt-2 text-[15px] text-muted">Een game van Rody Damman. Gegevens uit de game zelf.</p>
           <dl className="mt-5 grid grid-cols-4 divide-x divide-line rounded-xl border border-line bg-card">
@@ -101,34 +102,20 @@ export default function Start() {
 
       <div className="mt-8"><VolgendDoel {...voortgang} link /></div>
 
-      <Section title={`Nieuw in versie ${versie}`} />
+      <Section title="Wat je kunt doen" />
       <ul className="m-0 grid list-none gap-x-10 p-0 md:grid-cols-2">
-        {D.extra.nieuw.map(([kop, tekst, view]) => (
+        {D.extra.ontdek.map(([kop, tekst, view]) => (
           <li key={kop} className="border-t border-line py-3.5">
             <h3 className="text-[1.125rem] font-extrabold"><a href={`#${view}`} className="underline decoration-knoop/45 decoration-[1.5px] hover:text-knoop hover:decoration-knoop">{kop}</a></h3>
             <p className="mt-0.5 max-w-[60ch]">{tekst}</p>
           </li>
         ))}
       </ul>
-      <details className="mt-4 border-t border-line pt-3.5">
-        <summary className="w-fit cursor-pointer font-semibold hover:text-knoop">Ook veranderd in {versie}</summary>
-        <ul className="m-0 mt-2 max-w-[70ch] list-disc pl-5">{D.extra.ooknieuw.map(t => <li key={t} className="mt-1">{t}</li>)}</ul>
-      </details>
 
       <Section title="Handig om te weten" />
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]">
         {tips.map(r => (
           <Card key={r[0]} className="px-4 py-3.5"><h3 className="mb-1 text-[1.125rem] font-extrabold">{r[0]}</h3><p className="text-[15px]">{r[1]}</p></Card>
-        ))}
-      </div>
-
-      <Section title="Jos Bovenmars, trainingsteams" text="Kies een stat, versla het team en je Pokémon krijgen alleen die EV's." />
-      <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
-        {jos.map(r => (
-          <Card key={r[0]} className="px-4 py-3.5">
-            <h3 className="mb-2 text-[1.125rem] font-extrabold">{r[0]}</h3>
-            <div className="flex flex-wrap gap-x-3 gap-y-1">{r[1].split(/,\s*/).map(n => <Mon key={n} name={n} className="font-medium" />)}</div>
-          </Card>
         ))}
       </div>
 

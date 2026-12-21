@@ -8,7 +8,8 @@ const kort = naam => (naam.match(/^Route (\d+)/) || [])[1]
 
 /* De hele wereld in één afbeelding, met op elke plek een knop. Op smalle schermen schuif je de kaart. */
 export default function Kaart() {
-  const { kaart, open } = useData()
+  const { D, kaart, open } = useData()
+  const eilanden = new Set(D.extra.wadden.eilanden.map(e => e.naam))
   const vak = useRef(null)
   /* Begin op mobiel bij Hoonhorst, waar het spel begint. */
   useEffect(() => {
@@ -23,10 +24,10 @@ export default function Kaart() {
           <div ref={vak} tabIndex={0} role="region" aria-label="Wereldkaart" className="overflow-x-auto rounded-xl bg-enamel p-3 sm:p-5">
             <div className="relative min-w-[980px]" style={{ aspectRatio: `${kaart.w} / ${kaart.h}` }}>
               <img src={`${BASE}kaart/wereld.webp`} width={kaart.w * 4} height={kaart.h * 4} className="absolute inset-0 size-full"
-                alt="Kaart van Overijssel in de game: Zwolle links, Ommen en de Lemelerberg rechts, Raalte en de Leagueweg onderaan, de Waddeneilanden linksboven" />
+                alt="Kaart van Overijssel in de game: Zwolle links, Ommen en de Lemelerberg rechts, Raalte en de Leagueweg onderaan, de Waddeneilanden bovenaan" />
               {kaart.plekken.map(p => {
                 const route = kort(p.naam)
-                const los = p.w <= 40 && p.y === 0
+                const los = eilanden.has(p.naam)
                 return (
                   <button key={p.naam} type="button" aria-label={p.naam} title={p.naam} onClick={() => open('plek', p.naam)}
                     className="group absolute rounded-[3px] outline-offset-0 hover:z-10 hover:shadow-[0_0_0_3px_var(--line-naslag)] focus-visible:z-10 focus-visible:outline-sign"
@@ -40,7 +41,7 @@ export default function Kaart() {
             </div>
           </div>
           <p className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[14.5px]">
-            <span className="text-muted">Een getal is een route. De Waddeneilanden en Bellingeweer liggen in het echt verder weg; je komt er met de boot of met de boswachter.</span>
+            <span className="text-muted">Een getal is een route. De Waddeneilanden liggen in het spel verder weg; je komt er met de boot vanuit Zwolle.</span>
             <a href={`${BASE}kaart/wereld.webp`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold underline decoration-knoop/45 decoration-[1.5px] hover:text-knoop"><LuExternalLink aria-hidden />Open de kaart als afbeelding</a>
           </p>
         </>
@@ -91,7 +92,7 @@ export function PlekDetail({ name }) {
           <ul className="m-0 list-none divide-y divide-line rounded-xl border border-line bg-card p-0">
             {opKaart.map(({ r }, i) => (
               <li key={i} className="flex items-center gap-3 px-3 py-2"><span className={cx('grid size-[22px] shrink-0 place-items-center rounded-full text-[12px] font-extrabold leading-none', verstopt(r) ? 'bg-[#b8322e] text-white' : 'bg-sign text-[#0d2633]')}>{i + 1}</span>
-                <b className="flex-1">{r[2]}</b><span className="text-[14px] text-muted">{verstopt(r) ? 'verstopt' : 'item ball'}</span></li>
+                <b className="flex-1">{r[2]}</b><span className="text-[14px] text-muted">{verstopt(r) ? 'verstopt' : r[4].startsWith('Besboom') ? 'besboom' : 'item ball'}</span></li>
             ))}
             {rest.map(({ r }, i) => <li key={'r' + i} className="flex items-center gap-3 px-3 py-2"><span className="w-[22px] shrink-0" /><b className="flex-1">{r[2]}</b><span className="text-[14px] text-muted">{r[4] === 'Krijg je van iemand' ? 'cadeau' : r[4]}</span></li>)}
           </ul>

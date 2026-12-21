@@ -1,6 +1,6 @@
 ---
 name: Pokémon Overijssel Gids
-description: Naslag bij Pokémon Overijssel 2.0, gebouwd als lijnenkaart met drie lijnen en stations.
+description: Naslag bij Pokémon Overijssel, gebouwd als lijnenkaart met drie lijnen en stations.
 colors:
   enamel: "#0f2d3f"
   enamel-2: "#174258"

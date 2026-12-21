@@ -1,4 +1,4 @@
-"""Versie 2.0: nieuwe kaarten, terugkerende Pokémon, duogevechten, cafés, BP-winkel en Mega's komen goed uit de bron.
+"""Versie 3.0: nieuwe kaarten, dag en nacht, NPC's, terugkerende Pokémon, duogevechten, cafés, BP-winkel en Mega's komen goed uit de bron.
 
 Wordt overgeslagen zonder game-repo of zonder arm-none-eabi-cpp.
 """
@@ -14,7 +14,7 @@ HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 import hh_source as hs  # noqa: E402
 
-TAG = "hh-v2.0"
+TAG = "hh-v3.0"
 
 
 def _laad_extract():
@@ -25,7 +25,7 @@ def _laad_extract():
 
 
 @unittest.skipUnless(hs.repo().exists() and shutil.which("arm-none-eabi-cpp"), "game-repo of arm-preprocessor ontbreekt")
-class Versie20(unittest.TestCase):
+class Versie30(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         ex = _laad_extract()
@@ -48,7 +48,10 @@ class Versie20(unittest.TestCase):
 
     def test_nieuwe_kaarten(self):
         plek = {r[1]: r[0] for s in ("trainers", "wild") for r in self.d[s] if r[2] not in ("Eenmalig", "Terugkerend")}
-        for naam, badge in {"Texel": 6, "Vlieland": 6, "Terschelling": 6, "Ameland": 6, "Schiermonnikoog": 9, "Bellingeweer": 7,
+        for naam, badge in {"Texel": 6, "Vlieland": 6, "Terschelling": 6, "Ameland": 6, "Schiermonnikoog": 9, "Bellingeweer": 2,
+                            "Bellingeweer (na badge 7)": 7, "Dassenburcht (Route 1)": 1, "Bunker (Terschelling)": 6,
+                            "Engelsmanplaat": 9, "Slenkgrot (Engelsmanplaat)": 9, "Victory Road 1 (Holterberg)": 8,
+                            "Victory Road 2 (Holterberg)": 8,
                             "Zandgroeve": 8, "Ruïne (zandgroeve)": 8, "Peperbus (Zwolle)": 4, "Kasteel Rechteren (Route 9)": 3}.items():
             self.assertEqual(plek.get(naam), badge, naam)
 
@@ -100,7 +103,7 @@ class Versie20(unittest.TestCase):
         self.assertEqual(c["bp"], [2, 2, 2, 3, 3, 3, 4, 4, 6])
         bp = {r[2]: r[3] for r in self.d["shops"] if r[1] == "Zwolle – BP-winkel"}
         self.assertEqual(bp, {"Destiny Knot": "16 BP", "Choice Band": "24 BP", "Choice Specs": "24 BP", "Choice Scarf": "24 BP",
-                              "Life Orb": "24 BP", "Verborgen ability": "32 BP"})
+                              "Life Orb": "24 BP", "Verborgen ability": "12 BP"})
 
     def test_mega(self):
         vondst = {r[2]: r[1] for r in self.d["items"] if r[4].startswith("Item ball") and r[2].endswith("ite") and r[2] != "Eviolite"}
@@ -141,6 +144,72 @@ class Versie20(unittest.TestCase):
         for l in x["geheim"]["lijst"]:
             self.assertIn(l["plek"], plekken)
         self.assertEqual(set(x["gymtips"]), {str(i) for i in range(1, 9)})
+
+    def test_dag_en_nacht(self):
+        """Elke graskaart met een nachttabel heeft twee lijsten die allebei op 100% uitkomen; grotten hebben er één."""
+        som = {}
+        for r in self.d["wild"]:
+            if r[8] is not None:
+                som[r[1], r[2]] = som.get((r[1], r[2]), 0) + r[8]
+        self.assertFalse({k: v for k, v in som.items() if abs(v - 1) > 0.02})
+        nacht = {k[0] for k in som if k[1] == "Gras ('s nachts)"}
+        self.assertGreater(len(nacht), 30)
+        self.assertLessEqual(nacht, {k[0] for k in som if k[1] == "Gras"})
+        self.assertIn(("Dassenburcht (Route 1)", "Grot"), som)
+
+    def test_aantal_soorten(self):
+        self.assertEqual(len(self.d["dex"]), 595)            # telling uit de changelog van 3.0
+
+    def test_huizen_hebben_een_plaatsnaam(self):
+        self.assertFalse([r for s in ("items", "trainers") for r in self.d[s] if "_" in r[1]])
+
+    def test_besbomen(self):
+        b = [r for r in self.d["items"] if r[4].startswith("Besboom")]
+        self.assertGreaterEqual(len(b), 36)                  # drie per route
+        self.assertTrue(all(r[2].endswith("Berry") for r in b), b[:3])
+
+    def test_schalende_gebieden(self):
+        plek = {r[1] for r in self.d["trainers"] if "stijgt mee" in (r[12] or "")}
+        self.assertLessEqual({"Vlieland", "Peperbus (Zwolle)", "Bellingeweer", "Lemelerberg"}, plek)
+        self.assertNotIn("Texel", plek)
+
+    def test_helpers(self):
+        h = {x["naam"]: x for x in self.d["extra"]["npcs"]["helpers"]}
+        self.assertLessEqual({"Jos Bovenmars", "Natuurcoach Nina", "Jan van de Kamp", "De movehulp", "Conservator Corry",
+                              "VVV-medewerker", "Oud-meester Kees", "Oma Geesje"}, set(h))
+        self.assertEqual(len(h["Jos Bovenmars"]["waar"]), 13)
+        self.assertEqual(h["Conservator Corry"]["waar"], ["Heino"])
+        self.assertTrue(all(x["waar"] and x["sprite"] for x in h.values()))
+        vast = self.teksten["extra"]["npcs"]                 # niemand valt stil weg als een script anders gaat heten
+        self.assertEqual(set(h), {x["naam"] for x in vast["helpers"]})
+
+    def test_bedragen_van_helpers(self):
+        """Prijzen in de vaste tekst staan ook echt in het script."""
+        inc = self.g.b.lees("data/scripts/hh_coaches.inc")
+        self.assertEqual(sorted({int(x) for x in re.findall(r"checkmoney (\d+)", inc)}), [3000, 5000, 10000, 15000])
+        prijs = {x["naam"]: x["kost"] for x in self.d["extra"]["npcs"]["helpers"]}
+        self.assertIn("₽3.000", prijs["Jan van de Kamp"])
+        self.assertIn("₽5.000", prijs["Natuurcoach Nina"])
+        self.assertIn("₽10.000", prijs["Conservator Corry"])
+        self.assertIn("₽15.000", prijs["Conservator Corry"])
+
+    def test_missies(self):
+        """Elke missie van de VVV staat in de gids, met de beloning uit de bron."""
+        inc = self.g.b.lees("data/scripts/hh_missies.inc")
+        vlaggen = re.findall(r"goto_if_unset (FLAG_HH_\w+), HHVVV_Dop\d+\n\tgoto_if_set FLAG_HH_DOP", inc)
+        m = self.d["extra"]["npcs"]["missies"]
+        self.assertEqual([x["vlag"] for x in m], vlaggen)
+        klus = {x["naam"]: x for x in m}
+        items = {(r[1], r[2]) for r in self.d["items"]}
+        for x in klus.values():
+            for b in x["beloning"]:
+                self.assertTrue(any(b == i for _, i in items), (x["naam"], b))
+
+    def test_gevers(self):
+        g = self.d["extra"]["npcs"]["gevers"]
+        self.assertGreaterEqual(len(g), 65)
+        self.assertTrue(all(x["plaats"] and x["krijg"] and x["sprite"] for x in g))
+        self.assertIn(("Ankum", "Eevee"), {(x["plaats"], k["naam"]) for x in g for k in x["krijg"]})
 
     def test_nieuwe_tms(self):
         nrs = {r[0] for r in self.d["tms"]}

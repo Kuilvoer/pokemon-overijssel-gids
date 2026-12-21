@@ -13,7 +13,7 @@ function Plekken({ lijst }) {
     <Card className="overflow-hidden">
       <ul className="m-0 list-none divide-y divide-line p-0">
         {lijst.map(e => {
-          const items = D.items.filter(r => r[1] === e.naam && r[4] !== 'Postgame-beloning' && !/^Verstopt/.test(r[4])).sort((a, b) => isSteen(b) - isSteen(a))
+          const items = D.items.filter(r => r[1] === e.naam && r[4] !== 'Postgame-beloning' && !/^Verstopt|^Besboom/.test(r[4])).sort((a, b) => isSteen(b) - isSteen(a))
           const n = trainersWaar(D, r => r[1] === e.naam && r[11] !== D.extra.slotbaas.trainer).length
           return (
             <li key={e.naam} className="grid gap-x-8 gap-y-2.5 px-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">

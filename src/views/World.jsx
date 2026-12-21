@@ -1,7 +1,7 @@
 import { has, norm, useData, useFilters } from '../store.jsx'
 import { BadgePill, Card, Controls, Count, Empty, Mon, MonSprite, PageHead, SearchField, SelectField, SortTable, Types, badgeOpts, optsOf, cx } from '../ui.jsx'
 
-const METHODS = ['Gras', 'Surfen', 'Oude hengel', 'Goede hengel', 'Superhengel', 'Terugkerend', 'Eenmalig']
+const METHODS = ['Gras', "Gras ('s nachts)", 'Grot', 'Surfen', 'Oude hengel', 'Goede hengel', 'Superhengel', 'Terugkerend', 'Eenmalig']
 const pct = c => Math.round(c * 100) + '%'
 
 export function Wild() {
@@ -13,7 +13,7 @@ export function Wild() {
   const locs = [...new Set(D.wild.map(r => r[1]))]
   return (
     <>
-      <PageHead title="Wilde Pokémon" text="Waar je ze vindt, welk level ze hebben en hoe vaak je ze ziet. De kans geldt binnen één methode (gras, surfen of die hengel). Terugkerend: staat op de kaart en komt de volgende dag terug. Eenmalig: daarna voorgoed weg." />
+      <PageHead title="Wilde Pokémon" text="Waar je ze vindt, welk level ze hebben en hoe vaak je ze ziet. De kans geldt binnen één methode (gras, surfen of die hengel). Surfen kan vanaf badge 4. Nacht is van 18 tot 4 uur. Terugkerend: staat zichtbaar op een plek en komt de volgende dag terug. Eenmalig: daarna voorgoed weg." />
       <Controls>
         <SearchField label="Zoek een Pokémon" placeholder="Bijvoorbeeld Gible" value={f.q} onChange={q => set({ q })} />
         <SelectField label="Locatie" value={f.l} onChange={l => set({ l })} options={[['', 'Alle locaties'], ...locs.map(l => [l, l])]} />
@@ -74,11 +74,11 @@ export function Items() {
   ]
   return (
     <>
-      <PageHead title="Items" text="Item balls, verstopte items, cadeaus van inwoners en gymbeloningen per locatie. Verstopte items vind je door op de plek op A te drukken." />
+      <PageHead title="Items" text="Item balls, verstopte items, besbomen, cadeaus van inwoners en beloningen per locatie. Verstopte items vind je door op de plek op A te drukken." />
       <Controls>
         <SearchField label="Zoeken" placeholder="Item of omschrijving" value={f.q} onChange={q => set({ q })} />
         <SelectField label="Locatie" value={f.l} onChange={l => set({ l })} options={optsOf(D.items, 1, 'Alle locaties')} />
-        <SelectField label="Hoe" value={f.h} onChange={h => set({ h })} options={[['', 'Alles'], ['Item ball', 'Item ball'], ['Verstopt', 'Verstopt'], ['Krijg je van iemand', 'Cadeau'], ['Gymbeloning', 'Gymbeloning'], ['Postgame-beloning', 'Postgame']]} />
+        <SelectField label="Hoe" value={f.h} onChange={h => set({ h })} options={[['', 'Alles'], ['Item ball', 'Item ball'], ['Verstopt', 'Verstopt'], ['Krijg je van iemand', 'Cadeau'], ['Besboom', 'Besboom'], ['Missiebeloning', 'Missiebeloning'], ['Gymbeloning', 'Gymbeloning'], ['Postgame-beloning', 'Postgame']]} />
         <SelectField label="Badges" value={f.b} onChange={b => set({ b })} options={badgeOpts} />
       </Controls>
       <Count>{rows.length} items</Count>

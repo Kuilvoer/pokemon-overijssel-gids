@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tekent de wereldkaart en alle losse buitenkaarten uit de game (echte tiles) naar public/kaart/.
 
-Gebruik (vanuit ov-site):  python3 scripts/extract-kaart.py [--tag hh-v2.0]
+Gebruik (vanuit ov-site):  python3 scripts/extract-kaart.py [--tag hh-v3.0]
 
 De game-repo blijft onaangeroerd: een `git archive` van de tag gaat naar .cache/, met de eigen tekenaar
 van de game (tools/render_map.py). Schrijft:
@@ -28,9 +28,11 @@ import hh_source as hs  # noqa: E402
 
 UIT = HIER.parent / "public" / "kaart"
 PADEN = ["data/layouts", "data/tilesets", "src/data/tilesets", "src/graphics.c", "tools/render_map.py", "tools/kaartskelet.json"]
-# Geen verbinding met het vasteland: in de game liggen ze ver buiten de kaart. Hier in de lege hoek linksboven, van west naar oost.
-LOS = ["HH_Texel", "HH_Vlieland", "HH_Terschelling", "HH_Ameland", "HH_Schiermonnikoog", "HH_Bellingeweer"]
+# Geen verbinding met het vasteland: in de game liggen ze ver buiten de kaart. Hier boven het vasteland, van west naar oost.
+LOS = ["HH_Texel", "HH_Vlieland", "HH_Terschelling", "HH_Ameland", "HH_Engelsmanplaat", "HH_Schiermonnikoog"]
+DECOR = {"HH_Waddenzee"}      # alleen voor de vaarscène
 PX = 4
+RAND = 6        # lege tegels tussen losse kaarten
 
 
 def laad(naam, pad):
@@ -56,28 +58,27 @@ def slug(s):
 
 
 def zet_losse(maps):
-    """Posities van de losse kaarten: een rij linksboven, gelijk verdeeld tot aan de eerste kaart ernaast."""
+    """Posities van de losse kaarten: van west naar oost, elk zo laag mogelijk boven het vasteland eronder."""
     vast = [m for m in maps if m["name"] not in LOS]
-    x0, y0 = min(m["pos"][0] for m in vast), min(m["pos"][1] for m in vast)
-    rij = [next(m for m in maps if m["name"] == n) for n in LOS]
-    hoogte = max(m["h"] for m in rij)
-    rechts = min(m["pos"][0] for m in vast if m["pos"][1] < y0 + hoogte + 8)
-    gat = (rechts - x0 - sum(m["w"] for m in rij)) // len(rij)
-    x = x0
-    for m in rij:
-        m["pos"] = [x, y0]
-        x += m["w"] + gat
+    x = min(m["pos"][0] for m in vast)
+    onder = min(m["pos"][1] for m in vast) - RAND
+    for n in LOS:
+        m = next(m for m in maps if m["name"] == n)
+        daar = [v["pos"][1] for v in vast if v["pos"][0] < x + m["w"] + RAND and x < v["pos"][0] + v["w"] + RAND]
+        m["pos"] = [x, min(daar, default=onder) - RAND - m["h"]]
+        x += m["w"] + RAND
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--tag", default="hh-v2.0")
+    p.add_argument("--tag", default="hh-v3.0")
     a = p.parse_args()
     root = bron(a.tag)
     rm = laad("render_map", root / "tools/render_map.py")
     ex = laad("extract_data", HIER / "extract-data.py")
     namen = ex.Gids(a.tag, json.loads((HIER / "gids_teksten.json").read_text(encoding="utf-8"))).kaart
     maps = json.loads((root / "tools/kaartskelet.json").read_text(encoding="utf-8"))["maps"]
+    maps = [m for m in maps if m["name"] not in DECOR]
     for m in maps:
         k = namen[m["name"]]
         lay, blocks = rm.load_layout(k["json"]["layout"])

@@ -227,7 +227,7 @@ def contact_sheet(items, path, cols=10, scale=2):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--rom", default=os.path.join(ROOT, "Pokemon Overijssel 2.0.gba"))
+    ap.add_argument("--rom", default=os.path.join(ROOT, "Pokemon Overijssel 3.0.gba"))
     ap.add_argument("--data", default=os.path.join(ROOT, "public", "data.json"))
     ap.add_argument("--out", default=os.path.join(ROOT, "public", "sprites"))
     ap.add_argument("--sheet", help="schrijf een contactsheet (PNG) van een steekproef + alle leiders")

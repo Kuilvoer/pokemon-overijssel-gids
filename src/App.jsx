@@ -9,6 +9,7 @@ import Gyms from './views/Gyms.jsx'
 import Trainers from './views/Trainers.jsx'
 import { Wild, Items, Shops } from './views/World.jsx'
 import { Dex, Learn, Tms, Moves, Abilities } from './views/Reference.jsx'
+import Npcs from './views/Npcs.jsx'
 import Extra from './views/Extra.jsx'
 import Plan from './views/Plan.jsx'
 import Postgame from './views/Postgame.jsx'
@@ -16,18 +17,18 @@ import Kaart from './views/Kaart.jsx'
 import Bijzonder from './views/Bijzonder.jsx'
 
 const NAV = [
-  ['Route', 'route', [['start', 'Start', () => ''], ['stappen', 'Stappenplan', d => d.D.extra.route.stappen.length], ['gyms', 'Gyms & League', d => d.D.gyms.length], ['trainers', 'Trainers', d => new Set(d.D.trainers.map(r => r[11])).size], ['extra', "Extra's", () => ''], ['postgame', 'Na de League', () => '']]],
+  ['Route', 'route', [['start', 'Start', () => ''], ['stappen', 'Stappenplan', d => d.D.extra.route.stappen.length], ['gyms', 'Gyms & League', d => d.D.gyms.length], ['trainers', 'Trainers', d => new Set(d.D.trainers.map(r => r[11])).size], ['npcs', "NPC's", d => { const n = d.D.extra.npcs; return n.helpers.length + n.missies.length + n.gevers.length }], ['extra', "Extra's", () => ''], ['postgame', 'Na de League', () => '']]],
   ['Wereld', 'wereld', [['kaart', 'Kaart', d => d.kaart?.plekken.length ?? ''], ['wild', 'Wilde Pokémon', d => new Set(d.D.wild.map(r => r[1])).size], ['bijzonder', 'Bijzondere Pokémon', d => d.D.wild.filter(r => r[8] == null).length], ['items', 'Items', d => d.D.items.length], ['winkels', 'Winkels', d => new Set(d.D.shops.map(r => r[1])).size]]],
   ['Naslag', 'naslag', [['pokedex', 'Pokédex', d => d.D.dex.length], ['leersets', 'Leersets', d => d.learnBy.size], ['tms', "TM's en HM's", d => d.D.tms.length], ['moves', 'Moves', d => d.D.moves.length], ['abilities', 'Abilities', d => d.D.abil.length]]],
 ]
-const VIEWS = { start: Start, stappen: Plan, gyms: Gyms, trainers: Trainers, extra: Extra, postgame: Postgame, kaart: Kaart, wild: Wild, bijzonder: Bijzonder, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }
+const VIEWS = { start: Start, stappen: Plan, gyms: Gyms, trainers: Trainers, npcs: Npcs, extra: Extra, postgame: Postgame, kaart: Kaart, wild: Wild, bijzonder: Bijzonder, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }
 
 function Brand({ className }) {
   const { versie } = useData()
   return (
     <a href="#start" className={cx('block no-underline', className)}>
       <b className="block font-pixel text-[22px] leading-[1.05] text-enamel-ink">Pokémon <span className="text-naslag">Overijssel</span></b>
-      <small className="mt-1 block text-[13px] text-enamel-muted">Complete gids · versie {versie}</small>
+      <small className="mt-1 block text-[13px] text-enamel-muted">Complete gids <span className="ml-1 tabular-nums opacity-80">v{versie}</span></small>
     </a>
   )
 }
@@ -89,7 +90,8 @@ function GlobalSearch() {
     ;[...new Set(d.D.shops.map(r => r[2]))].filter(n => !gevonden.has(n)).forEach(n => a.push({ t: 'winkel', n, e: 'In de winkel', k: norm(n) }))
     const x = d.D.extra
     ;[['stappen', 'Stappenplan', 'Route'], ['extra', x.wadden.titel, "Extra's"], ['extra', x.cafes.titel, "Extra's"], ['extra', x.duo.titel, "Extra's"], ['postgame', 'Rematches', 'Na de League'], ['postgame', x.mega.titel, 'Na de League'],
-      ['bijzonder', 'Bijzondere Pokémon', 'Wereld'], ...x.cafes.lijst.map(c => ['extra', c.naam, 'Café in ' + c.plaats])].forEach(([view, n, e]) => a.push({ t: 'view', view, n, e, k: norm(n) }))
+      ['bijzonder', 'Bijzondere Pokémon', 'Wereld'], ['npcs', 'Missies', "NPC's"], ['npcs', 'Move relearner', "NPC's"],
+      ...x.npcs.helpers.filter(h => h.naam !== 'Caféhouder').map(h => ['npcs', h.naam, h.rol]), ...x.npcs.missies.filter(m => !m.spoiler).map(m => ['npcs', m.naam, 'Missie']), ...x.cafes.lijst.map(c => ['extra', c.naam, 'Café in ' + c.plaats])].forEach(([view, n, e]) => a.push({ t: 'view', view, n, e, k: norm(n) }))
     d.D.gyms.map(parseGym).forEach((p, sel) => {
       const e = p.kind === 'gym' ? `Gym ${p.n}, ${p.city}` : p.kind === 'e4' ? `Elite Four ${p.n}` : 'Champion'
       a.push({ t: 'gym', n: p.leader, e, sel, k: norm(p.leader) })

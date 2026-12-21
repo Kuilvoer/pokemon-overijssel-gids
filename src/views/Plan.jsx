@@ -43,7 +43,7 @@ export default function Plan() {
   const { stappen, klaar, set } = useVoortgang()
   const [spoilers, setSpoilers] = useState(false)
   /* Kaarten die met een badge opengaan. Eilanden, ruïne en plekken met een eigen stap (opent) vragen meer dan een badge. */
-  const apart = new Set([...D.extra.wadden.eilanden.map(e => e.naam), 'Ruïne (zandgroeve)', ...stappen.flatMap(s => s.opent || [])])
+  const apart = new Set([...D.extra.wadden.eilanden.map(e => e.naam), 'Ruïne (zandgroeve)', ...D.extra.gebieden.lijst.map(g => g.naam), ...D.wild.map(r => r[1]).filter(l => /^Victory Road|^Bellingeweer/.test(l)), ...stappen.flatMap(s => s.opent || [])])
   const nieuw = b => [...new Set(D.wild.filter(r => r[0] === b && r[8] != null && !apart.has(r[1])).map(r => r[1]))]
   return (
     <>
