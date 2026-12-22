@@ -44,18 +44,19 @@ class Versie31(unittest.TestCase):
         self.assertEqual(self.levels("TRAINER_KALEB"), [5])                             # Moezenbelt begint bij lv 5
 
     def test_zwak_plus(self):
-        """De 33 soorten van de startoptie ZWAK+ (src/hh_opties.c), als namen die in de Pokédex staan."""
+        """v3.1: de 33 soorten van ZWAK+ (sZwakkeSoorten) met +10 op elke stat, als namen die in de Pokédex staan."""
         z = self.d["zwak"]
         self.assertEqual(len(z), 33)
-        self.assertIn("Delcatty", z)
         self.assertIn("Farfetch'd", z)
+        delcatty = next(r for r in self.d["dex"] if r[1] == "Delcatty")
+        self.assertEqual(z["Delcatty"][:6], [v + 10 for v in delcatty[4:10]])
+        self.assertEqual(z["Delcatty"][6:], [delcatty[2], delcatty[3], *delcatty[11:14]])
         dex = {r[1] for r in self.d["dex"]}
         self.assertEqual([n for n in z if n not in dex], [])
 
-    def test_data_json_is_v31(self):
+    def test_data_json_is_v3(self):
         d = json.loads((HIER.parent / "public/data.json").read_text(encoding="utf-8"))
-        self.assertIn("versie 3.1", d["start"][1][0])
-        self.assertEqual(len(d["zwak"]), 33)
+        self.assertRegex(d["start"][1][0], r"versie 3\.\d")
 
 
 if __name__ == "__main__":

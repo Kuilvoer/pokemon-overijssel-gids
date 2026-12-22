@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef } from 'react'
 import { LuArrowLeft, LuX } from 'react-icons/lu'
 import { has, useData, useFilters } from './store.jsx'
 import { AbilLink, Linkified, Mon, Pill, Sprite, ToggleField, TypeChip, Types, cx, tyc } from './ui.jsx'
-import { DEX_INIT, LearnTable, SN, boosts, useZwak } from './views/Reference.jsx'
+import { DEX_INIT, LearnTable, SN, useZwak, verschil, winst, zwakRij } from './views/Reference.jsx'
 import { PlekDetail } from './views/Kaart.jsx'
 
 const pct = c => Math.round(c * 100) + '%'
@@ -26,16 +26,18 @@ function Trainers({ name }) {
 
 function MonDetail({ name }) {
   const { dexMap, abilMap, wildBy, learnBy } = useData()
-  const r = dexMap.get(name)
-  const zwakSet = useZwak()
+  const r0 = dexMap.get(name)
+  const zwakMap = useZwak()
   const [f, set] = useFilters('dex', DEX_INIT)
   const learn = learnBy.get(name)
-  if (!r) return (<><h2 className="text-[2.25rem] font-extrabold leading-tight">{name}</h2><p className="text-muted">Deze Pokémon staat niet in de Pokédex van de gids, maar komt wel voor bij trainers.</p><Trainers name={name} />{learn && <Sec title="Leerset"><LearnTable rows={learn} /></Sec>}</>)
+  if (!r0) return (<><h2 className="text-[2.25rem] font-extrabold leading-tight">{name}</h2><p className="text-muted">Deze Pokémon staat niet in de Pokédex van de gids, maar komt wel voor bij trainers.</p><Trainers name={name} />{learn && <Sec title="Leerset"><LearnTable rows={learn} /></Sec>}</>)
   const wild = wildBy.get(name) || []
+  const zwak = zwakMap.get(name)
+  const r = f.z ? zwakRij(r0, zwak) : r0          // met ZWAK+ aan: stats, types en abilities als Radical Red
   const a = tyc(r[2]), b = has(r[3]) ? tyc(r[3]) : a
-  const zwak = zwakSet.has(name)
-  const ex = zwak && f.z ? boosts(r) : [0, 0, 0, 0, 0, 0]
-  const plus = ex.reduce((s, v) => s + v, 0)
+  const ex = winst(r0, r)
+  const plus = verschil(r0, r)
+  const anders = i => r[i] !== r0[i]
   return (
     <>
       <div className="-mx-[18px] -mt-[18px] flex items-end gap-5 border-b border-line px-[18px] pb-5 pt-6" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${a} var(--tint), var(--card)), color-mix(in srgb, ${b} var(--tint), var(--card)))` }}>
@@ -48,19 +50,20 @@ function MonDetail({ name }) {
       <Sec title="Basisstats">
         {SN.map((s, i) => (
           <div key={s} className="mb-1.5 grid grid-cols-[64px_36px_1fr] items-center gap-2.5 text-[14.5px]">
-            <span>{s}</span><b className="text-right tabular-nums">{r[4 + i] + ex[i]}</b>
+            <span>{s}</span><b className="text-right tabular-nums">{r[4 + i]}{r[4 + i] < r0[4 + i] && <span className="sr-only"> (was {r0[4 + i]})</span>}</b>
             <span className="flex h-3 overflow-hidden rounded-full bg-soft">
-              <i className="block h-full" style={{ width: `${Math.min(100, r[4 + i] / 2)}%`, background: 'var(--knoop)' }} />
+              <i className="block h-full" style={{ width: `${Math.min(100, (r[4 + i] - ex[i]) / 2)}%`, background: 'var(--knoop)' }} />
               {ex[i] > 0 && <i className="block h-full rounded-r-full border-l-2 border-card" style={{ width: `${ex[i] / 2}%`, background: 'var(--boost)' }} />}
             </span>
           </div>
         ))}
-        <div className="mt-2 grid grid-cols-[64px_36px_1fr] gap-2.5 border-t border-line pt-2 font-semibold"><span>Totaal</span><b className="text-right tabular-nums">{r[10] + plus}</b>
-          {plus > 0 && <span className="tabular-nums text-boost-ink">+{plus} door ZWAK+</span>}</div>
+        <div className="mt-2 grid grid-cols-[64px_36px_1fr] gap-2.5 border-t border-line pt-2 font-semibold"><span>Totaal</span><b className="text-right tabular-nums">{r[10]}</b>
+          {plus !== 0 && <span className="tabular-nums text-boost-ink">{plus > 0 ? '+' : '−'}{Math.abs(plus)} door ZWAK+</span>}</div>
         {zwak && (
           <div className="mt-3 flex flex-wrap items-center gap-2.5 rounded-lg border border-line bg-card px-3 py-2 text-[14px]">
             <Pill tone="y">ZWAK+</Pill>
-            <span className="flex-1">Met de startoptie ZWAK+ krijgt {name} +10 op elke stat.</span>
+            <span className="flex-1">Met de startoptie ZWAK+ krijgt {name} de stats, types en abilities uit Radical Red.
+              {f.z && (anders(2) || anders(3)) && <span className="block text-[13px] text-muted">Type zonder ZWAK+: {[r0[2], r0[3]].filter(has).join(' / ')}</span>}</span>
             <ToggleField label="Toon met ZWAK+" value={f.z} onChange={z => set({ z })} />
           </div>
         )}
@@ -68,7 +71,8 @@ function MonDetail({ name }) {
       <Sec title="Abilities">
         <dl className="grid gap-2">
           {[[11, 'Ability'], [12, 'Ability'], [13, 'Verborgen ability']].filter(([i]) => has(r[i])).map(([i, l]) => (
-            <div key={i} className="rounded-lg border border-line bg-card px-3 py-2"><dt className="font-semibold"><AbilLink name={r[i]} /> <span className="ml-1.5"><Pill>{l}</Pill></span></dt><dd className="mt-0.5 text-sm text-muted">{abilMap.get(r[i])}</dd></div>
+            <div key={i} className="rounded-lg border border-line bg-card px-3 py-2"><dt className="font-semibold"><AbilLink name={r[i]} /> <span className="ml-1.5"><Pill>{l}</Pill></span>
+              {anders(i) && <span className="ml-1.5"><Pill tone="y">ZWAK+</Pill></span>}</dt><dd className="mt-0.5 text-sm text-muted">{abilMap.get(r[i])}{anders(i) && has(r0[i]) && <> · zonder ZWAK+: {r0[i]}</>}</dd></div>
           ))}
         </dl>
       </Sec>

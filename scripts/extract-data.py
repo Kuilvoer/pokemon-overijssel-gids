@@ -113,6 +113,7 @@ def _leeg(v):
 class Gids:
     def __init__(self, tag, teksten):
         self.tag = tag
+        self.versie = None
         self.b = hs.Bron(tag)
         self.teksten = teksten
         self.soort = self.b.soorten()
@@ -773,17 +774,31 @@ class Gids:
         learn = self.learn(dex)
         tms = self.tms(items, shops)
         extra = self.extra(wild)           # vóór moves/abil: de teams van je partners tellen mee
+        zwak = self.zwak()                 # vóór abil: de ZWAK+-abilities (Feline Prowess...) tellen mee
         return {"gyms": gyms, "trainers": trainers, "wild": wild, "items": items, "shops": shops, "dex": dex,
                 "learn": learn, "tms": tms, "moves": self.moves(), "abil": self.abil(),
-                "start": self.start(gyms, dex), "extra": extra, "zwak": self.zwak()}
+                "start": self.start(gyms, dex), "extra": extra, "zwak": zwak}
 
     def zwak(self):
-        """Namen van de soorten die met de startoptie ZWAK+ +10 op elke basisstat krijgen (src/hh_opties.c)."""
-        rel = "src/hh_opties.c"
-        if not self.b.bestaat(rel):
-            return []
-        m = re.search(r"sZwakkeSoorten\[\] =\s*\{(.*?)\};", self.b.lees(rel), re.S)
-        return [self.soort[c]["name"] for c in re.findall(r"SPECIES_\w+", m.group(1))] if m else []
+        """Startoptie ZWAK+: {naam: [HP, Atk, Def, SpA, SpD, Spe, type1, type2|None, ability1, ability2, verborgen]}.
+        Vanaf v3.2 de Radical Red-tabel (src/data/hh_zwak.h, tools/zwak_rr.py); daarvoor +10 op elke stat (sZwakkeSoorten)."""
+        uit = {}
+        if self.b.bestaat("src/data/hh_zwak.h"):
+            rx = r"\{(SPECIES_\w+), \{([\d, ]+)\}, \{(TYPE_\w+), (TYPE_\w+)\}, \{(ABILITY_\w+), (ABILITY_\w+), (ABILITY_\w+)\}\}"
+            for c, st, t1, t2, *ab in re.findall(rx, self.b.lees("src/data/hh_zwak.h")):
+                hp, atk, df, spe, spa, spd = map(int, st.split(","))
+                ab = [self.ab[a]["name"] if a != "ABILITY_NONE" and a in self.ab else "—" for a in ab]
+                self.gebruikt_abil.update(a for a in ab if a != "—")
+                t1, t2 = hs.const_naam(t1), hs.const_naam(t2)
+                uit.setdefault(self.soort[c]["name"], [hp, atk, df, spa, spd, spe, t1, t2 if t2 != t1 else None, *ab])
+            return uit
+        m = re.search(r"sZwakkeSoorten\[\] =\s*\{(.*?)\};", self.b.lees("src/hh_opties.c"), re.S) if self.b.bestaat("src/hh_opties.c") else None
+        for c in re.findall(r"SPECIES_\w+", m.group(1) if m else ""):
+            s = self.soort[c]
+            t1, t2 = self.types(c)
+            ab = [self.ab[a]["name"] if a != "ABILITY_NONE" and a in self.ab else "—" for a in (s["abilities"] + ["ABILITY_NONE"] * 3)[:3]]
+            uit[s["name"]] = [min(255, v + 10) for v in s["stats"]] + [t1, t2, *ab]
+        return uit
 
     def extra(self, wild):
         """Vaste teksten (gids_teksten.json) aangevuld met wat de bron weet: weer, cafés, partners."""
@@ -896,7 +911,7 @@ class Gids:
 
     def start(self, gyms, dex):
         t = self.teksten
-        versie = re.sub(r"^hh-v", "", self.tag)
+        versie = self.versie or re.sub(r"^hh-v", "", self.tag)
         rijen = [["Pokémon Overijssel Version"], [f"Complete gids · versie {versie} · een game van Rody Damman"],
                  ["Inhoud"], *t["inhoud"], ["Gymvolgorde en level caps"], ["Gym", "Stad", "Leider", "Type", "Badge", "Level cap"]]
         caps = self.caps()
@@ -983,9 +998,11 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--vergelijk")
     ap.add_argument("--rapport")
+    ap.add_argument("--versie", help="versienummer voor de gids als --tag geen hh-vX is (bijv. een proefcommit)")
     a = ap.parse_args()
     teksten = json.loads((SITE / "scripts/gids_teksten.json").read_text(encoding="utf-8"))
     g = Gids(a.tag, teksten)
+    g.versie = a.versie
     d = g.bouw()
     fouten = controleer(d)
     for f in fouten[:30]:

@@ -5,19 +5,27 @@ import { AbilLink, Card, Controls, Count, Empty, Mon, Move, MonSprite, PageHead,
 export const STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe']
 export const SN = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed']
 
-/* Startoptie ZWAK+: 33 soorten krijgen +10 op elke basisstat (max 255). De lijst komt uit de game (data.json "zwak"). */
+/* Startoptie ZWAK+: zwakke soorten krijgen de stats, types en abilities uit Radical Red. De tabel komt uit de game
+   (data.json "zwak": naam -> [HP, Atk, Def, SpA, SpD, Spe, type1, type2, ability1, ability2, verborgen]). */
 export const DEX_INIT = { q: '', t: '', o: 'nr', g: '', z: false }
-export const boosts = r => r.slice(4, 10).map(v => Math.min(255, v + 10) - v)
 export const useZwak = () => {
   const { D } = useData()
-  return useMemo(() => new Set(D.zwak || []), [D])
+  return useMemo(() => new Map(Object.entries(D.zwak && !Array.isArray(D.zwak) ? D.zwak : {})), [D])
 }
+/* Dex-rij zoals hij met ZWAK+ is (zelfde kolommen als D.dex); z = rij uit useZwak() of undefined. */
+export const zwakRij = (r, z) => z
+  ? [r[0], r[1], z[6], z[7] ?? null, ...z.slice(0, 6), z.slice(0, 6).reduce((s, v) => s + v, 0), z[8], z[9], z[10], ...r.slice(14)]
+  : r
+/* Per stat het stuk dat ZWAK+ erbij geeft (0 als de stat gelijk blijft of lager wordt). */
+export const winst = (r, s) => s.slice(4, 10).map((v, i) => Math.max(0, v - r[4 + i]))
+export const verschil = (r, s) => s[10] - r[10]
 
-function DexCard({ r, zwak, aan }) {
+function DexCard({ r: r0, zwak, aan }) {
   const { open } = useData()
+  const r = aan ? zwakRij(r0, zwak) : r0
   const a = tyc(r[2]), b = has(r[3]) ? tyc(r[3]) : a
-  const extra = zwak && aan ? boosts(r) : [0, 0, 0, 0, 0, 0]
-  const plus = extra.reduce((s, v) => s + v, 0)
+  const extra = winst(r0, r)
+  const plus = verschil(r0, r)
   return (
     <button type="button" onClick={() => open('mon', r[1])}
       className="press-soft group flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left transition-[box-shadow,border-color,scale] duration-200 hover:border-knoop hover:shadow-[0_10px_24px_-14px_rgba(8,27,38,.45)]">
@@ -31,14 +39,14 @@ function DexCard({ r, zwak, aan }) {
         <Types a={r[2]} b={r[3]} compact />
         <span aria-hidden className="mt-0.5 flex h-8 items-end gap-[3px]">
           {r.slice(4, 10).map((v, i) => (
-            <span key={i} className="flex flex-1 flex-col-reverse" style={{ height: `${Math.min(100, (v + extra[i]) / 1.6)}%`, minHeight: 2 }}>
-              <i className="block w-full rounded-t-[2px] bg-knoop/85" style={{ flex: `${v} 0 0` }} />
+            <span key={i} className="flex flex-1 flex-col-reverse" style={{ height: `${Math.min(100, v / 1.6)}%`, minHeight: 2 }}>
+              <i className="block w-full rounded-t-[2px] bg-knoop/85" style={{ flex: `${v - extra[i]} 0 0` }} />
               {extra[i] > 0 && <i className="block w-full rounded-t-[2px] border-b border-card bg-boost" style={{ flex: `${extra[i]} 0 0`, minHeight: 4 }} />}
             </span>
           ))}
         </span>
-        <span className="text-[13px] text-muted">Totaal <b className="tabular-nums text-ink">{r[10] + plus}</b>
-          {plus > 0 && <b className="ml-1 tabular-nums text-boost-ink" title={`Zonder ZWAK+: ${r[10]}`}>+{plus}</b>}</span>
+        <span className="text-[13px] text-muted">Totaal <b className="tabular-nums text-ink">{r[10]}</b>
+          {plus !== 0 && <b className="ml-1 tabular-nums text-boost-ink" title={`Zonder ZWAK+: ${r0[10]}`}>{plus > 0 ? '+' : '−'}{Math.abs(plus)}</b>}</span>
       </span>
     </button>
   )
@@ -50,12 +58,12 @@ export function Dex() {
   const [f, set] = useFilters('dex', DEX_INIT)
   const q = norm(f.q)
   const list = useMemo(() => {
-    const l = D.dex.filter(r => (!f.t || r[2] === f.t || r[3] === f.t) && (!f.g || zwak.has(r[1]))
-      && (!q || norm(r[1]).includes(q) || String(r[0]) === q.replace('#', '') || norm(r[16]).includes(q)))
+    const rij = r => (f.z ? zwakRij(r, zwak.get(r[1])) : r)   // met ZWAK+ aan tellen type, stats en zoeken met de nieuwe waarden
+    const l = D.dex.filter(r0 => { const r = rij(r0); return (!f.t || r[2] === f.t || r[3] === f.t) && (!f.g || zwak.has(r[1]))
+      && (!q || norm(r[1]).includes(q) || String(r[0]) === q.replace('#', '') || norm(r[16]).includes(q)) })
     const o = f.o
-    const ex = r => (f.z && zwak.has(r[1]) ? boosts(r) : [0, 0, 0, 0, 0, 0])
-    const tot = r => r[10] + ex(r).reduce((s, v) => s + v, 0)
-    const st = (r, i) => r[4 + i] + ex(r)[i]
+    const tot = r => rij(r)[10]
+    const st = (r, i) => rij(r)[4 + i]
     return l.sort((a, b) => o === 'nr' ? a[0] - b[0] : o === 'name' ? a[1].localeCompare(b[1], 'nl') : o === 'tot' ? tot(b) - tot(a) : st(b, +o[1]) - st(a, +o[1]))
   }, [D, zwak, f.t, f.o, f.g, f.z, q])
   return (
@@ -66,11 +74,11 @@ export function Dex() {
         <SelectField label="Type" value={f.t} onChange={t => set({ t })} options={typeOpts} />
         <SelectField label="Groep" value={f.g} onChange={g => set({ g })} options={[['', 'Alle Pokémon'], ['zwak', `ZWAK+ (${zwak.size})`]]} />
         <SelectField label="Sorteren op" value={f.o} onChange={o => set({ o })} options={[['nr', 'Nummer'], ['name', 'Naam'], ['tot', 'Totaal'], ...STATS.map((s, i) => ['s' + i, SN[i]])]} />
-        <ToggleField label="ZWAK+ stats" value={f.z} onChange={z => set({ z })} hint="+10 per stat" />
+        <ToggleField label="ZWAK+ stats" value={f.z} onChange={z => set({ z })} hint="als Radical Red" />
       </Controls>
       <Count>{list.length} Pokémon{f.z && <> · <span className="font-semibold text-boost-ink">stats met ZWAK+</span></>}</Count>
       <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))]">
-        {list.length ? list.map(r => <DexCard key={r[0] + r[1]} r={r} zwak={zwak.has(r[1])} aan={f.z} />) : <Empty>Geen Pokémon gevonden. Pas je filters aan.</Empty>}
+        {list.length ? list.map(r => <DexCard key={r[0] + r[1]} r={r} zwak={zwak.get(r[1])} aan={f.z} />) : <Empty>Geen Pokémon gevonden. Pas je filters aan.</Empty>}
       </div>
     </>
   )
