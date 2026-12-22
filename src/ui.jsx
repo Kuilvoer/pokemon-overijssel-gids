@@ -190,6 +190,19 @@ export function SearchField({ label, value, onChange, placeholder }) {
     </label>
   )
 }
+/* Aan/uit-schakelaar met zichtbaar label: een echte checkbox (toetsenbord, schermlezer), getekend als schakelaar. */
+export function ToggleField({ label, value, onChange, hint }) {
+  return (
+    <label className="flex min-w-0 cursor-pointer flex-col gap-1 md:min-w-[120px]">
+      <span className="text-[13px] font-semibold text-muted">{label}</span>
+      <span className="flex h-[42px] items-center gap-2.5">
+        <input type="checkbox" role="switch" checked={!!value} onChange={e => onChange(e.target.checked)} className="peer sr-only" />
+        <span aria-hidden className="relative h-6 w-11 shrink-0 rounded-full border-[1.5px] border-[var(--field-line)] bg-soft transition-colors duration-200 peer-checked:border-knoop peer-checked:bg-knoop peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)] after:absolute after:left-[2px] after:top-[2px] after:size-[17px] after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 after:ease-[var(--ease-out)] peer-checked:after:translate-x-[20px]" />
+        <span className="whitespace-nowrap text-[14px]">{value ? 'Aan' : 'Uit'}{hint && <span className="ml-1.5 text-[13px] text-muted">{hint}</span>}</span>
+      </span>
+    </label>
+  )
+}
 export function SelectField({ label, value, onChange, options }) {
   return (
     <label className="flex min-w-0 flex-col gap-1 md:min-w-[150px]">

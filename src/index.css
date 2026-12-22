@@ -36,6 +36,8 @@
   --sign: #ffcb05;       /* Pokémon-geel: League, focus */
   --water: #0e7490;      /* water / kansbalken, uit de Wereld-lijn */
   --brick: #b8322e;      /* koraal als tekst */
+  --boost: #c98500;      /* ZWAK+: extra stuk staafje (≥3:1 op wit) */
+  --boost-ink: #8a5600;  /* ZWAK+: tekst (≥4.5:1) */
   --focus: #0b7285;
   --tint: 34%;
   --field-line: #78929e;  /* invoervelden, ≥3:1 */           /* typekleur in koppen */
@@ -46,7 +48,7 @@
   --line-route: #ef6b66; --line-wereld: #3cc6d4;
   --paper: #081b26; --card: #0f2c3b; --soft: #163a4c; --line: #21495c;
   --ink: #e6f2f5; --muted: #9dbcc8;
-  --knoop: #3cc6d4; --water: #5fd0dc; --brick: #ef6b66; --focus: #ffcb05; --tint: 20%; --field-line: #5a8597;
+  --knoop: #3cc6d4; --water: #5fd0dc; --brick: #ef6b66; --boost: #ffcb05; --boost-ink: #ffcb05; --focus: #ffcb05; --tint: 20%; --field-line: #5a8597;
   color-scheme: dark;
 }
 
@@ -66,6 +68,8 @@
   --color-sign: var(--sign);
   --color-water: var(--water);
   --color-brick: var(--brick);
+  --color-boost: var(--boost);
+  --color-boost-ink: var(--boost-ink);
   --color-enamel: var(--enamel);
   --color-enamel-2: var(--enamel-2);
   --color-enamel-line: var(--enamel-line);

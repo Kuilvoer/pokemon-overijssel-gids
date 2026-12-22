@@ -1,27 +1,44 @@
 import { useMemo } from 'react'
 import { has, norm, useData, useFilters } from '../store.jsx'
-import { AbilLink, Card, Controls, Count, Empty, Mon, Move, MonSprite, PageHead, Pill, SearchField, SelectField, Sprite, SortTable, StackRow, TypeChip, Types, tyc, typeOpts, useWide, cx } from '../ui.jsx'
+import { AbilLink, Card, Controls, Count, Empty, Mon, Move, MonSprite, PageHead, Pill, SearchField, SelectField, Sprite, SortTable, StackRow, ToggleField, TypeChip, Types, tyc, typeOpts, useWide, cx } from '../ui.jsx'
 
 export const STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe']
 export const SN = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed']
 
-function DexCard({ r }) {
+/* Startoptie ZWAK+: 33 soorten krijgen +10 op elke basisstat (max 255). De lijst komt uit de game (data.json "zwak"). */
+export const DEX_INIT = { q: '', t: '', o: 'nr', g: '', z: false }
+export const boosts = r => r.slice(4, 10).map(v => Math.min(255, v + 10) - v)
+export const useZwak = () => {
+  const { D } = useData()
+  return useMemo(() => new Set(D.zwak || []), [D])
+}
+
+function DexCard({ r, zwak, aan }) {
   const { open } = useData()
   const a = tyc(r[2]), b = has(r[3]) ? tyc(r[3]) : a
+  const extra = zwak && aan ? boosts(r) : [0, 0, 0, 0, 0, 0]
+  const plus = extra.reduce((s, v) => s + v, 0)
   return (
     <button type="button" onClick={() => open('mon', r[1])}
       className="press-soft group flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left transition-[box-shadow,border-color,scale] duration-200 hover:border-knoop hover:shadow-[0_10px_24px_-14px_rgba(8,27,38,.45)]">
       <span className="relative grid h-28 place-items-center" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${a} 30%, var(--card)), color-mix(in srgb, ${b} 30%, var(--card)))` }}>
         <span className="absolute left-2.5 top-2 text-[13px] font-semibold tabular-nums text-ink/75">#{String(r[0]).padStart(3, '0')}</span>
+        {zwak && <span className="absolute right-2 top-1.5"><Pill tone="y">ZWAK+</Pill></span>}
         <Sprite nr={r[0]} name={r[1]} a={r[2]} b={r[3]} size={84} className="transition-transform duration-200 ease-[var(--ease-out)] motion-safe:group-hover:scale-105" />
       </span>
       <span className="flex flex-col gap-1.5 px-3 pb-3 pt-2.5">
         <span className="text-[1.125rem] font-extrabold leading-tight">{r[1]}</span>
         <Types a={r[2]} b={r[3]} compact />
         <span aria-hidden className="mt-0.5 flex h-8 items-end gap-[3px]">
-          {r.slice(4, 10).map((v, i) => <i key={i} className="flex-1 rounded-t-[2px] bg-knoop/85" style={{ height: `${Math.min(100, v / 1.6)}%`, minHeight: 2 }} />)}
+          {r.slice(4, 10).map((v, i) => (
+            <span key={i} className="flex flex-1 flex-col-reverse" style={{ height: `${Math.min(100, (v + extra[i]) / 1.6)}%`, minHeight: 2 }}>
+              <i className="block w-full rounded-t-[2px] bg-knoop/85" style={{ flex: `${v} 0 0` }} />
+              {extra[i] > 0 && <i className="block w-full rounded-t-[2px] border-b border-card bg-boost" style={{ flex: `${extra[i]} 0 0`, minHeight: 4 }} />}
+            </span>
+          ))}
         </span>
-        <span className="text-[13px] text-muted">Totaal <b className="tabular-nums text-ink">{r[10]}</b></span>
+        <span className="text-[13px] text-muted">Totaal <b className="tabular-nums text-ink">{r[10] + plus}</b>
+          {plus > 0 && <b className="ml-1 tabular-nums text-boost-ink" title={`Zonder ZWAK+: ${r[10]}`}>+{plus}</b>}</span>
       </span>
     </button>
   )
@@ -29,24 +46,31 @@ function DexCard({ r }) {
 
 export function Dex() {
   const { D } = useData()
-  const [f, set] = useFilters('dex', { q: '', t: '', o: 'nr' })
+  const zwak = useZwak()
+  const [f, set] = useFilters('dex', DEX_INIT)
   const q = norm(f.q)
   const list = useMemo(() => {
-    const l = D.dex.filter(r => (!f.t || r[2] === f.t || r[3] === f.t) && (!q || norm(r[1]).includes(q) || String(r[0]) === q.replace('#', '') || norm(r[16]).includes(q)))
+    const l = D.dex.filter(r => (!f.t || r[2] === f.t || r[3] === f.t) && (!f.g || zwak.has(r[1]))
+      && (!q || norm(r[1]).includes(q) || String(r[0]) === q.replace('#', '') || norm(r[16]).includes(q)))
     const o = f.o
-    return l.sort((a, b) => o === 'nr' ? a[0] - b[0] : o === 'name' ? a[1].localeCompare(b[1], 'nl') : o === 'tot' ? b[10] - a[10] : b[4 + +o[1]] - a[4 + +o[1]])
-  }, [D, f.t, f.o, q])
+    const ex = r => (f.z && zwak.has(r[1]) ? boosts(r) : [0, 0, 0, 0, 0, 0])
+    const tot = r => r[10] + ex(r).reduce((s, v) => s + v, 0)
+    const st = (r, i) => r[4 + i] + ex(r)[i]
+    return l.sort((a, b) => o === 'nr' ? a[0] - b[0] : o === 'name' ? a[1].localeCompare(b[1], 'nl') : o === 'tot' ? tot(b) - tot(a) : st(b, +o[1]) - st(a, +o[1]))
+  }, [D, zwak, f.t, f.o, f.g, f.z, q])
   return (
     <>
       <PageHead title="Pokédex" text="Elke Pokémon die je kunt vangen of krijgen, plus hun evoluties. Klik een Pokémon voor stats, locaties, trainers en leerset." />
       <Controls>
         <SearchField label="Zoeken" placeholder="Naam, nummer of locatie" value={f.q} onChange={q => set({ q })} />
         <SelectField label="Type" value={f.t} onChange={t => set({ t })} options={typeOpts} />
+        <SelectField label="Groep" value={f.g} onChange={g => set({ g })} options={[['', 'Alle Pokémon'], ['zwak', `ZWAK+ (${zwak.size})`]]} />
         <SelectField label="Sorteren op" value={f.o} onChange={o => set({ o })} options={[['nr', 'Nummer'], ['name', 'Naam'], ['tot', 'Totaal'], ...STATS.map((s, i) => ['s' + i, SN[i]])]} />
+        <ToggleField label="ZWAK+ stats" value={f.z} onChange={z => set({ z })} hint="+10 per stat" />
       </Controls>
-      <Count>{list.length} Pokémon</Count>
+      <Count>{list.length} Pokémon{f.z && <> · <span className="font-semibold text-boost-ink">stats met ZWAK+</span></>}</Count>
       <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))]">
-        {list.length ? list.map(r => <DexCard key={r[0] + r[1]} r={r} />) : <Empty>Geen Pokémon gevonden. Pas je filters aan.</Empty>}
+        {list.length ? list.map(r => <DexCard key={r[0] + r[1]} r={r} zwak={zwak.has(r[1])} aan={f.z} />) : <Empty>Geen Pokémon gevonden. Pas je filters aan.</Empty>}
       </div>
     </>
   )

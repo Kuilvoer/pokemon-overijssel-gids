@@ -43,9 +43,19 @@ class Versie31(unittest.TestCase):
         self.assertEqual(min(self.levels("TRAINER_EDGAR")), 58)
         self.assertEqual(self.levels("TRAINER_KALEB"), [5])                             # Moezenbelt begint bij lv 5
 
+    def test_zwak_plus(self):
+        """De 33 soorten van de startoptie ZWAK+ (src/hh_opties.c), als namen die in de Pokédex staan."""
+        z = self.d["zwak"]
+        self.assertEqual(len(z), 33)
+        self.assertIn("Delcatty", z)
+        self.assertIn("Farfetch'd", z)
+        dex = {r[1] for r in self.d["dex"]}
+        self.assertEqual([n for n in z if n not in dex], [])
+
     def test_data_json_is_v31(self):
         d = json.loads((HIER.parent / "public/data.json").read_text(encoding="utf-8"))
         self.assertIn("versie 3.1", d["start"][1][0])
+        self.assertEqual(len(d["zwak"]), 33)
 
 
 if __name__ == "__main__":

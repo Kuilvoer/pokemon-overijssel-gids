@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useRef } from 'react'
 import { LuArrowLeft, LuX } from 'react-icons/lu'
-import { has, useData } from './store.jsx'
-import { AbilLink, Linkified, Mon, Pill, Sprite, TypeChip, Types, cx, tyc } from './ui.jsx'
-import { LearnTable, SN } from './views/Reference.jsx'
+import { has, useData, useFilters } from './store.jsx'
+import { AbilLink, Linkified, Mon, Pill, Sprite, ToggleField, TypeChip, Types, cx, tyc } from './ui.jsx'
+import { DEX_INIT, LearnTable, SN, boosts, useZwak } from './views/Reference.jsx'
 import { PlekDetail } from './views/Kaart.jsx'
 
 const pct = c => Math.round(c * 100) + '%'
@@ -27,10 +27,15 @@ function Trainers({ name }) {
 function MonDetail({ name }) {
   const { dexMap, abilMap, wildBy, learnBy } = useData()
   const r = dexMap.get(name)
+  const zwakSet = useZwak()
+  const [f, set] = useFilters('dex', DEX_INIT)
   const learn = learnBy.get(name)
   if (!r) return (<><h2 className="text-[2.25rem] font-extrabold leading-tight">{name}</h2><p className="text-muted">Deze Pokémon staat niet in de Pokédex van de gids, maar komt wel voor bij trainers.</p><Trainers name={name} />{learn && <Sec title="Leerset"><LearnTable rows={learn} /></Sec>}</>)
   const wild = wildBy.get(name) || []
   const a = tyc(r[2]), b = has(r[3]) ? tyc(r[3]) : a
+  const zwak = zwakSet.has(name)
+  const ex = zwak && f.z ? boosts(r) : [0, 0, 0, 0, 0, 0]
+  const plus = ex.reduce((s, v) => s + v, 0)
   return (
     <>
       <div className="-mx-[18px] -mt-[18px] flex items-end gap-5 border-b border-line px-[18px] pb-5 pt-6" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${a} var(--tint), var(--card)), color-mix(in srgb, ${b} var(--tint), var(--card)))` }}>
@@ -43,11 +48,22 @@ function MonDetail({ name }) {
       <Sec title="Basisstats">
         {SN.map((s, i) => (
           <div key={s} className="mb-1.5 grid grid-cols-[64px_36px_1fr] items-center gap-2.5 text-[14.5px]">
-            <span>{s}</span><b className="text-right tabular-nums">{r[4 + i]}</b>
-            <span className="h-3 overflow-hidden rounded-full bg-soft"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, r[4 + i] / 2)}%`, background: 'var(--knoop)' }} /></span>
+            <span>{s}</span><b className="text-right tabular-nums">{r[4 + i] + ex[i]}</b>
+            <span className="flex h-3 overflow-hidden rounded-full bg-soft">
+              <i className="block h-full" style={{ width: `${Math.min(100, r[4 + i] / 2)}%`, background: 'var(--knoop)' }} />
+              {ex[i] > 0 && <i className="block h-full rounded-r-full border-l-2 border-card" style={{ width: `${ex[i] / 2}%`, background: 'var(--boost)' }} />}
+            </span>
           </div>
         ))}
-        <div className="mt-2 grid grid-cols-[64px_36px_1fr] gap-2.5 border-t border-line pt-2 font-semibold"><span>Totaal</span><b className="text-right tabular-nums">{r[10]}</b></div>
+        <div className="mt-2 grid grid-cols-[64px_36px_1fr] gap-2.5 border-t border-line pt-2 font-semibold"><span>Totaal</span><b className="text-right tabular-nums">{r[10] + plus}</b>
+          {plus > 0 && <span className="tabular-nums text-boost-ink">+{plus} door ZWAK+</span>}</div>
+        {zwak && (
+          <div className="mt-3 flex flex-wrap items-center gap-2.5 rounded-lg border border-line bg-card px-3 py-2 text-[14px]">
+            <Pill tone="y">ZWAK+</Pill>
+            <span className="flex-1">Met de startoptie ZWAK+ krijgt {name} +10 op elke stat.</span>
+            <ToggleField label="Toon met ZWAK+" value={f.z} onChange={z => set({ z })} />
+          </div>
+        )}
       </Sec>
       <Sec title="Abilities">
         <dl className="grid gap-2">

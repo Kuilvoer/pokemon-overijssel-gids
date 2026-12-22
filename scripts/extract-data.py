@@ -775,7 +775,15 @@ class Gids:
         extra = self.extra(wild)           # vóór moves/abil: de teams van je partners tellen mee
         return {"gyms": gyms, "trainers": trainers, "wild": wild, "items": items, "shops": shops, "dex": dex,
                 "learn": learn, "tms": tms, "moves": self.moves(), "abil": self.abil(),
-                "start": self.start(gyms, dex), "extra": extra}
+                "start": self.start(gyms, dex), "extra": extra, "zwak": self.zwak()}
+
+    def zwak(self):
+        """Namen van de soorten die met de startoptie ZWAK+ +10 op elke basisstat krijgen (src/hh_opties.c)."""
+        rel = "src/hh_opties.c"
+        if not self.b.bestaat(rel):
+            return []
+        m = re.search(r"sZwakkeSoorten\[\] =\s*\{(.*?)\};", self.b.lees(rel), re.S)
+        return [self.soort[c]["name"] for c in re.findall(r"SPECIES_\w+", m.group(1))] if m else []
 
     def extra(self, wild):
         """Vaste teksten (gids_teksten.json) aangevuld met wat de bron weet: weer, cafés, partners."""
