@@ -91,7 +91,9 @@ export const trainersWaar = (D, f) => [...group(D.trainers.filter(f), 11).values
 const saved = new Map()
 export function useFilters(id, init) {
   const [, force] = useState(0)
-  if (!saved.has(id)) saved.set(id, { ...init })
+  // Een link (Start, zoeken) kan filters zetten voordat de pagina ooit open was: vul dan de ontbrekende standaarden aan.
+  const cur = saved.get(id)
+  if (!cur || Object.keys(init).some(k => !(k in cur))) saved.set(id, { ...init, ...cur })
   const set = useCallback(p => { saved.set(id, { ...saved.get(id), ...p }); force(n => n + 1) }, [id])
   useEffect(() => {
     const f = e => { if (e.detail === id) force(n => n + 1) }
