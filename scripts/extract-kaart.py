@@ -30,6 +30,10 @@ UIT = HIER.parent / "public" / "kaart"
 PADEN = ["data/layouts", "data/tilesets", "src/data/tilesets", "src/graphics.c", "tools/render_map.py", "tools/kaartskelet.json"]
 # Geen verbinding met het vasteland: in de game liggen ze ver buiten de kaart. Hier boven het vasteland, van west naar oost.
 LOS = ["HH_Texel", "HH_Vlieland", "HH_Terschelling", "HH_Ameland", "HH_Engelsmanplaat", "HH_Schiermonnikoog"]
+# Je komt er met een overstap, dus zonder verbinding: in rijen linksonder, in de lege hoek van de kaart.
+NATUUR = [["HH_DeKoele2", "HH_DeHorte", "HH_Vechtarm"], ["HH_Vlindereiland", "HH_Groevebodem"]]
+# De wereld sluit sinds v4.0 niet meer precies: kleine verschuiving zodat niets over elkaar ligt.
+SCHUIF = {"Zwolle": (-3, -27), "ZwolleZuid": (-3, 0), "LaagZuthem": (-7, 0)}
 DECOR = {"HH_Waddenzee"}      # alleen voor de vaarscène
 PX = 4
 RAND = 6        # lege tegels tussen losse kaarten
@@ -55,6 +59,41 @@ def bron(tag):
 def slug(s):
     s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def zet_vast(maps, namen):
+    """Posities van het vasteland: vanaf Hoonhorst langs de verbindingen in de game (map.json), met SCHUIF."""
+    op_id = {namen[m["name"]]["id"]: m for m in maps}
+    start = next(m for m in maps if m["name"] == "Hoonhorst")
+    start["pos"], rij, klaar = [0, 0], [start], {"Hoonhorst"}
+    while rij:
+        a = rij.pop(0)
+        (x, y), k = a["pos"], namen[a["name"]]["json"]
+        for c in k["connections"] or []:
+            b, o = op_id.get(c["map"]), c["offset"]
+            plek = b and {"up": [x + o, y - b["h"]], "down": [x + o, y + a["h"]], "left": [x - b["w"], y + o],
+                          "right": [x + a["w"], y + o]}.get(c["direction"])
+            if plek and b["name"] not in klaar:
+                b["pos"] = plek
+                klaar.add(b["name"])
+                rij.append(b)
+    for m in maps:
+        dx, dy = SCHUIF.get(m["name"], (0, 0))
+        m["pos"] = [m["pos"][0] + dx, m["pos"][1] + dy]
+    los = {n for r in NATUUR for n in r}
+    vast = [m for m in maps if m["name"] in klaar]
+    mist = {m["name"] for m in maps} - klaar - los - set(LOS)
+    if mist:
+        raise SystemExit(f"geen verbinding en geen vaste plek: {sorted(mist)}")
+    links, y = min(m["pos"][0] for m in vast), next(m["pos"][1] + m["h"] for m in vast if m["name"] == "HH_Route6") + 2 * RAND
+    for namen_rij in NATUUR:
+        x, hoogte = links, 0
+        for n in namen_rij:
+            m = next((m for m in maps if m["name"] == n), None)
+            if m:
+                m["pos"] = [x, y]
+                x, hoogte = x + m["w"] + RAND, max(hoogte, m["h"])
+        y += hoogte + RAND
 
 
 def zet_losse(maps):
@@ -83,6 +122,7 @@ def main():
         k = namen[m["name"]]
         lay, blocks = rm.load_layout(k["json"]["layout"])
         m.update(w=lay["width"], h=lay["height"], naam=k["naam"], im=rm.render(lay, blocks).convert("RGB"))
+    zet_vast(maps, namen)
     zet_losse(maps)
     x0, y0 = min(m["pos"][0] for m in maps), min(m["pos"][1] for m in maps)
     W, H = max(m["pos"][0] + m["w"] for m in maps) - x0, max(m["pos"][1] + m["h"] for m in maps) - y0

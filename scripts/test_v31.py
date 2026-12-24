@@ -56,7 +56,7 @@ class Versie31(unittest.TestCase):
 
     def test_data_json_is_v3(self):
         d = json.loads((HIER.parent / "public/data.json").read_text(encoding="utf-8"))
-        self.assertRegex(d["start"][1][0], r"versie 3\.\d")
+        self.assertRegex(d["start"][1][0], r"versie \d\.\d")
 
 
 if __name__ == "__main__":

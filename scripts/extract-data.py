@@ -22,7 +22,8 @@ import hh_source as hs  # noqa: E402
 
 SITE = hs.SITE
 CAT = {"DAMAGE_CATEGORY_PHYSICAL": "Fysiek", "DAMAGE_CATEGORY_SPECIAL": "Speciaal", "DAMAGE_CATEGORY_STATUS": "Status"}
-STAD_NAAM = {"ZwolleZuid": "Zwolle-Zuid", "LaagZuthem": "Laag Zuthem"}
+STAD_NAAM = {"ZwolleZuid": "Zwolle-Zuid", "LaagZuthem": "Laag Zuthem", "HH_DeKoele2": "De Koele 2", "HH_DeHorte": "De Horte",
+             "HH_Vechtarm": "Oude Vechtarm", "HH_RechterenBos": "Berkenbos van Rechteren", "HH_Groevebodem": "Verdronken zandgroeve"}
 BIJZONDER = {  # binnenkaarten met een eigen naam
     "HH_Bouwloods": ("Bouwloods (Van Asfalt)", "Nieuwleusen"),
     "HH_Kantoor1": ("Kantoor Van Asfalt 1", "Zwolle"), "HH_Kantoor2": ("Kantoor Van Asfalt 2", "Zwolle"),
@@ -41,11 +42,20 @@ BIJZONDER = {  # binnenkaarten met een eigen naam
     "HH_Holterberg1": ("Victory Road 1 (Holterberg)", "HH_Leagueweg"),
     "HH_Holterberg2": ("Victory Road 2 (Holterberg)", "HH_Leagueweg"),
     "HH_Holterberg3": ("Victory Road 3 (Holterberg)", "HH_Leagueweg"),
+    "HH_Hanzekelder": ("Hanzekelders (Zwolle)", "Zwolle"), "HH_Boorgang": ("Boorgang (Zwolle)", "Zwolle"),
+    "HH_Boorkamer": ("Boorkamer (Zwolle)", "Zwolle"),
+    "HH_GroteKerk": ("Grote Kerk (Dalfsen)", "Dalfsen"), "HH_RoodeHert": ("Het Roode Hert (Ankum)", "Ankum"),
+    "HH_Fietsenfabriek": ("Fietsenfabriek (Nieuwleusen)", "Nieuwleusen"),
+    "HH_KinderboerderijStal": ("Kinderboerderij (Berkum)", "Berkum"), "HH_DeKlomp": ("De Klomp (Vilsteren)", "Vilsteren"),
+    "HH_TinnenMuseum": ("Tinnen Figuren Museum (Ommen)", "Ommen"),
+    "HH_Sportschool": ("Sportschool van Rody (De Koele 2)", "HH_DeKoele2"),
+    "HH_Huis_HH_DeKoele21": ("De Koele 2 – huis", "HH_DeKoele2"),
+    "HH_Groevekamer": ("Centrale onder de groeve", "HH_Groevebodem"),
 }
-GROTTEN = {"HH_Bunker", "HH_Slenkgrot", "HH_Dassenburcht", "HH_Holterberg1", "HH_Holterberg2"}   # wild op de vloer, niet in gras
+GROTTEN = {"HH_Bunker", "HH_Slenkgrot", "HH_Dassenburcht", "HH_Holterberg1", "HH_Holterberg2", "HH_Hanzekelder", "HH_Boorgang"}   # wild op de vloer, niet in gras
 LEAGUE = 9   # 'badges' voor alles wat pas na de eerste League-winst kan
 # Kaarten die later opengaan dan hun wildniveau (tools/wild.py KAART_ZONE): de groeve pas na badge 8, het eiland als Champion
-OPEN_NA = {"HH_Zandgroeve": 8, "HH_Schiermonnikoog": LEAGUE, "HH_Engelsmanplaat": LEAGUE}
+OPEN_NA = {"HH_DeKoele2": 0, "HH_Groevebodem": LEAGUE, "HH_Zandgroeve": 8, "HH_Schiermonnikoog": LEAGUE, "HH_Engelsmanplaat": LEAGUE}
 LEAGUE_HAL = "EverGrandeCity_PokemonLeague_1F"
 FASE = {"HH_FASE_ONWEER": "onweer", "HH_FASE_BRAND": "stoppelbrand"}
 SOORT_BINNEN = {"Gym": "Gym", "Mart": "Poké Mart", "School": "School", "PokemonCenter_1F": "Pokécenter"}
