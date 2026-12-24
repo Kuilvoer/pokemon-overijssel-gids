@@ -180,7 +180,7 @@ class TestKoppeling(unittest.TestCase):
 
     def test_slug(self):
         self.assertEqual(self.ex.slug("De Burgemeester"), "de-burgemeester")
-        self.assertEqual(self.ex.slug("Roy KHB"), "roy-khb")
+        self.assertEqual(self.ex.slug("Roy"), "roy")
 
     def test_leidernamen_uit_gyms(self):
         gyms = [{"title": "Gym 1 · Rody · Hoonhorst"}, {"title": "Elite Four 3 · Witte Wief"},

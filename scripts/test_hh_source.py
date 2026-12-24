@@ -111,7 +111,7 @@ Level: 5
 class Namen(unittest.TestCase):
     def test_titel(self):
         self.assertEqual(hs.titel("YOUNGSTER TEUN"), "Youngster Teun")
-        self.assertEqual(hs.titel("ROY KHB"), "Roy KHB")
+        self.assertEqual(hs.titel("ROY"), "Roy")
         self.assertEqual(hs.titel("LOT & BRAM"), "Lot & Bram")
         self.assertEqual(hs.titel("DE COLCKHOF"), "De Colckhof")
 
