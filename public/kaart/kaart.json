@@ -1,6 +1,6 @@
 {
- "w": 642,
- "h": 685,
+ "w": 586,
+ "h": 682,
  "plekken": [
   {
    "naam": "Terschelling",
@@ -22,273 +22,329 @@
    "naam": "Texel",
    "bestand": "texel.webp",
    "x": 0,
-   "y": 41,
+   "y": 56,
    "w": 70,
    "h": 106
   },
   {
    "naam": "Nieuwleusen",
    "bestand": "nieuwleusen.webp",
-   "x": 292,
+   "x": 249,
    "y": 62,
-   "w": 72,
-   "h": 60
+   "w": 60,
+   "h": 50
+  },
+  {
+   "naam": "Route 11 (Dommelerdijk)",
+   "bestand": "route-11-dommelerdijk.webp",
+   "x": 309,
+   "y": 84,
+   "w": 44,
+   "h": 48
   },
   {
    "naam": "Vlieland",
    "bestand": "vlieland.webp",
    "x": 76,
-   "y": 80,
+   "y": 100,
    "w": 84,
    "h": 62
   },
   {
-   "naam": "Route 11 (Dommelerdijk)",
-   "bestand": "route-11-dommelerdijk.webp",
-   "x": 364,
-   "y": 100,
+   "naam": "Oudleusen",
+   "bestand": "oudleusen.webp",
+   "x": 301,
+   "y": 132,
+   "w": 50,
+   "h": 42
+  },
+  {
+   "naam": "Ankum",
+   "bestand": "ankum.webp",
+   "x": 197,
+   "y": 134,
    "w": 44,
-   "h": 48
+   "h": 36
+  },
+  {
+   "naam": "Route 10 (Hessenweg)",
+   "bestand": "route-10-hessenweg.webp",
+   "x": 241,
+   "y": 134,
+   "w": 60,
+   "h": 40
   },
   {
    "naam": "Schiermonnikoog",
    "bestand": "schiermonnikoog.webp",
    "x": 492,
-   "y": 142,
+   "y": 160,
    "w": 94,
    "h": 42
-  },
-  {
-   "naam": "Berkum",
-   "bestand": "berkum.webp",
-   "x": 132,
-   "y": 148,
-   "w": 56,
-   "h": 40
-  },
-  {
-   "naam": "Oudleusen",
-   "bestand": "oudleusen.webp",
-   "x": 356,
-   "y": 148,
-   "w": 56,
-   "h": 44
-  },
-  {
-   "naam": "Ankum",
-   "bestand": "ankum.webp",
-   "x": 248,
-   "y": 150,
-   "w": 48,
-   "h": 40
-  },
-  {
-   "naam": "Route 10 (Hessenweg)",
-   "bestand": "route-10-hessenweg.webp",
-   "x": 296,
-   "y": 150,
-   "w": 60,
-   "h": 40
-  },
-  {
-   "naam": "Zwolle",
-   "bestand": "zwolle.webp",
-   "x": 0,
-   "y": 153,
-   "w": 120,
-   "h": 60
   },
   {
    "naam": "Engelsmanplaat",
    "bestand": "engelsmanplaat.webp",
    "x": 422,
-   "y": 172,
+   "y": 166,
    "w": 64,
    "h": 36
   },
   {
-   "naam": "Route 4 (Marshoek)",
-   "bestand": "route-4-marshoek.webp",
-   "x": 120,
-   "y": 188,
-   "w": 122,
-   "h": 60
+   "naam": "Zwolle",
+   "bestand": "zwolle.webp",
+   "x": 0,
+   "y": 168,
+   "w": 76,
+   "h": 50
   },
   {
-   "naam": "Dalfsen",
-   "bestand": "dalfsen.webp",
-   "x": 242,
-   "y": 190,
-   "w": 88,
-   "h": 84
+   "naam": "Berkum",
+   "bestand": "berkum.webp",
+   "x": 91,
+   "y": 170,
+   "w": 48,
+   "h": 40
   },
   {
-   "naam": "Ommen",
-   "bestand": "ommen.webp",
-   "x": 514,
-   "y": 190,
-   "w": 88,
-   "h": 72
+   "naam": "Route 13 (Oosterdalfsen)",
+   "bestand": "route-13-oosterdalfsen.webp",
+   "x": 201,
+   "y": 170,
+   "w": 32,
+   "h": 36
   },
   {
    "naam": "Bellingeweer",
    "bestand": "bellingeweer.webp",
-   "x": 330,
-   "y": 192,
+   "x": 241,
+   "y": 194,
    "w": 76,
    "h": 34
   },
   {
-   "naam": "Zwolle-Zuid",
-   "bestand": "zwolle-zuid.webp",
-   "x": 0,
-   "y": 213,
-   "w": 120,
-   "h": 50
+   "naam": "Dalfsen",
+   "bestand": "dalfsen.webp",
+   "x": 179,
+   "y": 206,
+   "w": 62,
+   "h": 66
+  },
+  {
+   "naam": "Ommen",
+   "bestand": "ommen.webp",
+   "x": 433,
+   "y": 208,
+   "w": 60,
+   "h": 54
+  },
+  {
+   "naam": "Route 4 (Marshoek)",
+   "bestand": "route-4-marshoek.webp",
+   "x": 79,
+   "y": 210,
+   "w": 100,
+   "h": 36
   },
   {
    "naam": "Vilsteren",
    "bestand": "vilsteren.webp",
-   "x": 406,
-   "y": 214,
-   "w": 64,
-   "h": 48
+   "x": 317,
+   "y": 216,
+   "w": 56,
+   "h": 44
   },
   {
    "naam": "Route 12 (Zwolseweg)",
    "bestand": "route-12-zwolseweg.webp",
-   "x": 470,
-   "y": 214,
-   "w": 44,
+   "x": 373,
+   "y": 216,
+   "w": 60,
+   "h": 44
+  },
+  {
+   "naam": "Zwolle-Zuid",
+   "bestand": "zwolle-zuid.webp",
+   "x": 3,
+   "y": 218,
+   "w": 76,
    "h": 40
   },
   {
    "naam": "Route 9 (Hessum)",
    "bestand": "route-9-hessum.webp",
-   "x": 330,
-   "y": 226,
+   "x": 241,
+   "y": 228,
    "w": 76,
    "h": 50
   },
   {
    "naam": "Lemelerberg",
    "bestand": "lemelerberg.webp",
-   "x": 602,
-   "y": 230,
+   "x": 493,
+   "y": 232,
    "w": 40,
    "h": 56
   },
   {
    "naam": "Route 3 (Herfte)",
    "bestand": "route-3-herfte.webp",
-   "x": 77,
-   "y": 263,
+   "x": 39,
+   "y": 258,
    "w": 56,
-   "h": 40
+   "h": 60
   },
   {
    "naam": "Route 2 (Emmen)",
    "bestand": "route-2-emmen.webp",
-   "x": 242,
-   "y": 274,
-   "w": 64,
-   "h": 32
+   "x": 179,
+   "y": 272,
+   "w": 56,
+   "h": 44
   },
   {
-   "naam": "Wijthmen",
-   "bestand": "wijthmen.webp",
-   "x": 83,
-   "y": 303,
-   "w": 80,
-   "h": 56
-  },
-  {
-   "naam": "Hoonhorst",
-   "bestand": "hoonhorst.webp",
-   "x": 223,
-   "y": 306,
-   "w": 86,
-   "h": 57
-  },
-  {
-   "naam": "Route 1 (Lenthe)",
-   "bestand": "route-1-lenthe.webp",
-   "x": 163,
-   "y": 318,
-   "w": 60,
-   "h": 42
-  },
-  {
-   "naam": "Route 5 (De Hagen)",
-   "bestand": "route-5-de-hagen.webp",
-   "x": 101,
-   "y": 359,
+   "naam": "Berkenbos van Rechteren",
+   "bestand": "berkenbos-van-rechteren.webp",
+   "x": 253,
+   "y": 278,
    "w": 40,
    "h": 40
   },
   {
+   "naam": "Hoonhorst",
+   "bestand": "hoonhorst.webp",
+   "x": 175,
+   "y": 316,
+   "w": 62,
+   "h": 48
+  },
+  {
+   "naam": "Wijthmen",
+   "bestand": "wijthmen.webp",
+   "x": 53,
+   "y": 318,
+   "w": 62,
+   "h": 50
+  },
+  {
+   "naam": "Route 1 (Lenthe)",
+   "bestand": "route-1-lenthe.webp",
+   "x": 115,
+   "y": 326,
+   "w": 60,
+   "h": 42
+  },
+  {
    "naam": "Route 7 (Slennebroek)",
    "bestand": "route-7-slennebroek.webp",
-   "x": 254,
-   "y": 363,
+   "x": 191,
+   "y": 364,
    "w": 44,
    "h": 64
   },
   {
+   "naam": "Route 5 (De Hagen)",
+   "bestand": "route-5-de-hagen.webp",
+   "x": 73,
+   "y": 368,
+   "w": 40,
+   "h": 40
+  },
+  {
    "naam": "Laag Zuthem",
    "bestand": "laag-zuthem.webp",
-   "x": 93,
-   "y": 399,
+   "x": 58,
+   "y": 408,
    "w": 56,
    "h": 44
   },
   {
    "naam": "Route 6 (De Colckhof)",
    "bestand": "route-6-de-colckhof.webp",
-   "x": 149,
-   "y": 416,
-   "w": 72,
-   "h": 40
+   "x": 118,
+   "y": 413,
+   "w": 64,
+   "h": 44
   },
   {
    "naam": "Heino",
    "bestand": "heino.webp",
-   "x": 221,
-   "y": 427,
-   "w": 96,
-   "h": 72
+   "x": 182,
+   "y": 428,
+   "w": 54,
+   "h": 48
+  },
+  {
+   "naam": "De Koele 2",
+   "bestand": "de-koele-2.webp",
+   "x": 0,
+   "y": 469,
+   "w": 44,
+   "h": 34
+  },
+  {
+   "naam": "De Horte",
+   "bestand": "de-horte.webp",
+   "x": 50,
+   "y": 469,
+   "w": 44,
+   "h": 36
+  },
+  {
+   "naam": "Oude Vechtarm",
+   "bestand": "oude-vechtarm.webp",
+   "x": 100,
+   "y": 469,
+   "w": 40,
+   "h": 32
   },
   {
    "naam": "Route 8 (Raarhoek)",
    "bestand": "route-8-raarhoek.webp",
-   "x": 295,
-   "y": 499,
+   "x": 214,
+   "y": 476,
    "w": 48,
-   "h": 70
+   "h": 60
   },
   {
    "naam": "Zandgroeve",
    "bestand": "zandgroeve.webp",
-   "x": 343,
-   "y": 535,
+   "x": 262,
+   "y": 504,
+   "w": 40,
+   "h": 32
+  },
+  {
+   "naam": "Vlindereiland",
+   "bestand": "vlindereiland.webp",
+   "x": 0,
+   "y": 511,
+   "w": 36,
+   "h": 30
+  },
+  {
+   "naam": "Verdronken zandgroeve",
+   "bestand": "verdronken-zandgroeve.webp",
+   "x": 42,
+   "y": 511,
    "w": 40,
    "h": 32
   },
   {
    "naam": "Raalte",
    "bestand": "raalte.webp",
-   "x": 307,
-   "y": 569,
-   "w": 100,
-   "h": 72
+   "x": 226,
+   "y": 536,
+   "w": 66,
+   "h": 56
   },
   {
    "naam": "Leagueweg",
    "bestand": "leagueweg.webp",
-   "x": 371,
-   "y": 641,
-   "w": 40,
-   "h": 44
+   "x": 260,
+   "y": 592,
+   "w": 56,
+   "h": 90
   }
  ]
 }

@@ -181,7 +181,7 @@ class Versie30(unittest.TestCase):
         self.assertEqual(h["Conservator Corry"]["waar"], ["Heino"])
         self.assertTrue(all(x["waar"] and x["sprite"] for x in h.values()))
         vast = self.teksten["extra"]["npcs"]                 # niemand valt stil weg als een script anders gaat heten
-        self.assertEqual(set(h), {x["naam"] for x in vast["helpers"]})
+        self.assertEqual(set(h), {x["naam"] for x in vast["helpers"]} - {"Marktkoopman"})      # die is er pas sinds 4.0
 
     def test_bedragen_van_helpers(self):
         """Prijzen in de vaste tekst staan ook echt in het script."""

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sprites van NPC's (zoals ze in de wereld staan) uit de broncode naar public/sprites/npcs/.
 
-Gebruik (vanuit ov-site, na extract-data.py):  python3 scripts/extract-npcs.py --tag hh-v3.1
+Gebruik (vanuit ov-site, na extract-data.py):  python3 scripts/extract-npcs.py --tag hh-v4.0
 
 Welke figuren nodig zijn, staat in public/data.json (extra.npcs). Het eerste beeld van elk vel kijkt naar voren.
 """

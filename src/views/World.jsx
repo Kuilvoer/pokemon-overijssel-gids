@@ -13,7 +13,7 @@ export function Wild() {
   const locs = [...new Set(D.wild.map(r => r[1]))]
   return (
     <>
-      <PageHead title="Wilde Pokémon" text="Waar je ze vindt, welk level ze hebben en hoe vaak je ze ziet. De kans geldt binnen één methode (gras, surfen of die hengel). Surfen kan vanaf badge 4. Nacht is van 18 tot 4 uur. Terugkerend: staat zichtbaar op een plek en komt de volgende dag terug. Eenmalig: daarna voorgoed weg." />
+      <PageHead title="Wilde Pokémon" text="Waar je ze vindt, welk level ze hebben en hoe vaak je ze ziet. De kans geldt binnen één methode (gras, surfen of die hengel). Surfen kan vanaf badge 4. Nacht is van 18 tot 4 uur. Terugkerend: staat zichtbaar op een plek en komt de volgende dag terug, tot je hem vangt. Eenmalig: een verrassing die je maar één keer tegenkomt." />
       <Controls>
         <SearchField label="Zoek een Pokémon" placeholder="Bijvoorbeeld Gible" value={f.q} onChange={q => set({ q })} />
         <SelectField label="Locatie" value={f.l} onChange={l => set({ l })} options={[['', 'Alle locaties'], ...locs.map(l => [l, l])]} />

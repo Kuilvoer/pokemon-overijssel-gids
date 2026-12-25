@@ -23,7 +23,8 @@ import hh_source as hs  # noqa: E402
 SITE = hs.SITE
 CAT = {"DAMAGE_CATEGORY_PHYSICAL": "Fysiek", "DAMAGE_CATEGORY_SPECIAL": "Speciaal", "DAMAGE_CATEGORY_STATUS": "Status"}
 STAD_NAAM = {"ZwolleZuid": "Zwolle-Zuid", "LaagZuthem": "Laag Zuthem", "HH_DeKoele2": "De Koele 2", "HH_DeHorte": "De Horte",
-             "HH_Vechtarm": "Oude Vechtarm", "HH_RechterenBos": "Berkenbos van Rechteren", "HH_Groevebodem": "Verdronken zandgroeve"}
+             "HH_Vechtarm": "Oude Vechtarm", "HH_RechterenBos": "Berkenbos van Rechteren", "HH_Groevebodem": "Verdronken zandgroeve",
+             "HH_Reddingszee": "Reddingszee (Ameland)"}
 BIJZONDER = {  # binnenkaarten met een eigen naam
     "HH_Bouwloods": ("Bouwloods (Van Asfalt)", "Nieuwleusen"),
     "HH_Kantoor1": ("Kantoor Van Asfalt 1", "Zwolle"), "HH_Kantoor2": ("Kantoor Van Asfalt 2", "Zwolle"),
@@ -39,6 +40,8 @@ BIJZONDER = {  # binnenkaarten met een eigen naam
     "HH_Slenkgrot": ("Slenkgrot (Engelsmanplaat)", "HH_Engelsmanplaat"),
     "HH_Dassenburcht": ("Dassenburcht (Route 1)", "HH_Route1"),
     "HH_Lemelertop": ("Lemelerberg – top", "Lemelerberg"),
+    "HH_Brandaris": ("Brandaris (Terschelling)", "HH_Terschelling"), "HH_Vlietoren": ("Vuurtoren (Vlieland)", "HH_Vlieland"),
+    "HH_Fakkert": ("Molen de Fakkert (Hoonhorst)", "Hoonhorst"),
     "HH_Holterberg1": ("Victory Road 1 (Holterberg)", "HH_Leagueweg"),
     "HH_Holterberg2": ("Victory Road 2 (Holterberg)", "HH_Leagueweg"),
     "HH_Holterberg3": ("Victory Road 3 (Holterberg)", "HH_Leagueweg"),
@@ -55,7 +58,8 @@ BIJZONDER = {  # binnenkaarten met een eigen naam
 GROTTEN = {"HH_Bunker", "HH_Slenkgrot", "HH_Dassenburcht", "HH_Holterberg1", "HH_Holterberg2", "HH_Hanzekelder", "HH_Boorgang"}   # wild op de vloer, niet in gras
 LEAGUE = 9   # 'badges' voor alles wat pas na de eerste League-winst kan
 # Kaarten die later opengaan dan hun wildniveau (tools/wild.py KAART_ZONE): de groeve pas na badge 8, het eiland als Champion
-OPEN_NA = {"HH_DeKoele2": 0, "HH_Groevebodem": LEAGUE, "HH_Zandgroeve": 8, "HH_Schiermonnikoog": LEAGUE, "HH_Engelsmanplaat": LEAGUE}
+OPEN_NA = {"HH_DeKoele2": 0, "HH_Groevebodem": LEAGUE, "HH_Zandgroeve": 8, "HH_Schiermonnikoog": LEAGUE, "HH_Engelsmanplaat": LEAGUE,
+           "HH_Reddingszee": 6}
 LEAGUE_HAL = "EverGrandeCity_PokemonLeague_1F"
 FASE = {"HH_FASE_ONWEER": "onweer", "HH_FASE_BRAND": "stoppelbrand"}
 SOORT_BINNEN = {"Gym": "Gym", "Mart": "Poké Mart", "School": "School", "PokemonCenter_1F": "Pokécenter"}
@@ -492,7 +496,7 @@ class Gids:
                 t1, t2 = self.types(c)
                 terug = kaiju.get(c) if "_EventScript_Kaiju" in (label or "") else None
                 rijen.append([terug["badge"] if terug and terug["badge"] is not None else k["badge"], k["naam"],
-                              "Terugkerend" if terug else "Eenmalig", self.soort[c]["name"], t1, t2, lv, lv, None])
+                              "Terugkerend" if terug or "_VANDAAG" in self.scripts(n) else "Eenmalig", self.soort[c]["name"], t1, t2, lv, lv, None])
         for naam, tekst in self.hh_inc():
             for label, r in self.inc_stukken(tekst):
                 m = re.search(r"setwildbattle (SPECIES_\w+), (\d+)", r)
@@ -613,6 +617,14 @@ class Gids:
         if m:
             rijen.append([self.kaart["Zwolle"]["badge"], "Zwolle – BP-winkel", "Verborgen ability", f"{m.group(1)} BP",
                           "Geeft een Pokémon uit je team zijn verborgen ability."])
+        # TM-kraam (v4.0): per aantal badges een lijst; elke TM telt vanaf de eerste lijst waar hij in staat
+        gezien = set()
+        for badge, lijst in re.findall(r"^Zwolle_EventScript_TMKraam_Lijst(\d):\n((?:\s*\.2byte ITEM_\w+\n)+)", zwolle, re.M):
+            for c in re.findall(r"ITEM_\w+", lijst):
+                if c not in gezien:
+                    gezien.add(c)
+                    it = self.it[c]
+                    rijen.append([int(badge), "Zwolle – TM-kraam", self.item_naam(c), it["price"], it["desc"]])
         rijen.sort(key=lambda r: (r[0], r[1]))
         return rijen
 

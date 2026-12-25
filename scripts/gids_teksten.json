@@ -105,7 +105,7 @@
   ],
   [
    "ZWAK+",
-   "Een startoptie: 33 zwakke, volledig geëvolueerde soorten zoals Ledian en Delcatty krijgen +10 op elke basisstat. Dat geldt ook voor wilde Pokémon en trainers."
+   "Een startoptie: 152 zwakke soorten krijgen betere stats, en soms een ander type of een andere ability. Dat geldt ook voor wilde Pokémon en trainers."
   ],
   [
    "Verliezen",
@@ -166,7 +166,7 @@
  "extra": {
   "vogels": {
    "titel": "De weervogels van Salland",
-   "tekst": "Boswachter Willemien vertelt het verhaal en brengt je naar elke plek. Alle drie hebben 31 IV's. Let op: versla je een vogel, dan is hij voorgoed weg. Sla dus eerst op.",
+   "tekst": "Boswachter Willemien vertelt het verhaal en brengt je naar elke plek. Alle drie hebben 31 IV's. Versla je een vogel in plaats van hem te vangen, dan is hij de volgende dag terug.",
    "plekken": {
     "Stroomhal (Route 12)": "Na badge 5. Een oude centrale aan de Vecht. Vier hendels zetten samen vier stroomhekken om.",
     "IJskelder (Route 6)": "Na badge 6. Twee ijsvelden bij Havezate De Colckhof, met een schaatsduo (dubbelgevecht).",
@@ -439,7 +439,7 @@
     {
      "naam": "Vlieland",
      "open": "Na Texel",
-     "tekst": "Praat met de vuurtorenwachter; bij de vuurtoren zit Rotom. Jutter Doeke zoekt zes kisten op het strand.",
+     "tekst": "Praat met de vuurtorenwachter; bij de vuurtoren zit Rotom. Het licht van de vuurtoren is weg: praat met jutter Doeke. Onder een kist op het strand zit een Krabby.",
      "item": "Cell Battery"
     },
     {
@@ -451,7 +451,7 @@
     {
      "naam": "Ameland",
      "open": "Na Texel",
-     "tekst": "Help de redder in de baai; daarna zwemt Lapras er rond. De vier Ponyta van stalknecht Wiebe zijn uitgebroken.",
+     "tekst": "Help de redder in de baai; daarna zwemt Lapras er rond. Wiebe zoekt iemand voorin de reddingboot.",
      "item": "Damp Rock"
     },
     {
@@ -581,6 +581,46 @@
      "naam": "Dassenburcht (Route 1)",
      "open": "Na badge 1",
      "tekst": "Een groot gat tussen de boomwortels. In de aarden gangen zitten Aron, Skorupi en andere Steel- en Poison-Pokémon: handig voor gym 2."
+    },
+    {
+     "naam": "De Koele 2 (Hoonhorst)",
+     "open": "Vanaf het begin, het verhaal na badge 1",
+     "tekst": "Volg het laantje bij de plas. Bij de villa van Rody kun je optrekken, sparren met Gerko en een weggelopen Miltank terugbrengen. Daarna is er bbq, met een Macho Brace."
+    },
+    {
+     "naam": "De Horte (Route 1)",
+     "open": "Na badge 1",
+     "tekst": "Een oud bos met greppels, achter het vogelscherm. Hier zitten veel insecten, en ook Aipom en Smeargle. De boswachter heeft een vraag voor je."
+    },
+    {
+     "naam": "Route 13",
+     "open": "Zodra je in Dalfsen bent",
+     "tekst": "De weg van Dalfsen naar Ankum, om de singel heen. Hier vind je Cacnea en Unown."
+    },
+    {
+     "naam": "Berkenbos van Rechteren (Route 9)",
+     "open": "Zodra je op Route 9 bent",
+     "tekst": "Een verborgen doorgang in de bosrand aan de zuidkant. Hier zitten onder meer Tropius."
+    },
+    {
+     "naam": "Hanzekelders (Zwolle)",
+     "open": "Via de kelderdeur in Zwolle",
+     "tekst": "Oude kelders onder de stad. Rijd de karretjes over de rails naar de stekkerplaten om de hekken te openen."
+    },
+    {
+     "naam": "Oude Vechtarm (Route 9)",
+     "open": "Met Surf",
+     "tekst": "Een vergeten bocht van de Vecht, via de kreek in het oosten. Tussen het riet zit soms een Yanmega."
+    },
+    {
+     "naam": "Vlindereiland (Route 12)",
+     "open": "Met Surf",
+     "tekst": "Een vlindertuin met een glazen kas, via de kreek bij Route 12. Hier zitten Butterfree, Beautifly en Vespiquen."
+    },
+    {
+     "naam": "Verdronken zandgroeve",
+     "open": "Na de League",
+     "tekst": "De duiker bij de plas geeft je Dive. Onder water zwemmen fossiele Pokémon, en onder de centrale brandt nog licht."
     },
     {
      "naam": "Bellingeweer",
@@ -745,6 +785,15 @@
      "kost": "12 tot 24 BP"
     },
     {
+     "naam": "Marktkoopman",
+     "rol": "TM's",
+     "scripts": [
+      "Zwolle_EventScript_TMKraam"
+     ],
+     "tekst": "Staat op de Grote Markt en verkoopt TM's. Met elke badge heeft hij er meer.",
+     "kost": "₽1.000 tot ₽10.000"
+    },
+    {
      "naam": "Caféhouder",
      "rol": "Elke dag een gymleider",
      "scripts": [
@@ -867,7 +916,7 @@
      "scripts": [
       "HH_Vlieland_EventScript_KlusJutten"
      ],
-     "tekst": "Zoek zes aangespoelde kisten. In één zit een Krabby.",
+     "tekst": "Klim in de vuurtoren en draai aan de spiegels tot de straal door het ronde raam gaat. Drie spiegels moeten om.",
      "beloning": [
       "Assault Vest"
      ],
@@ -891,7 +940,7 @@
      "scripts": [
       "HH_Ameland_EventScript_KlusPaarden"
      ],
-     "tekst": "Stuur de vier Ponyta van de reddingboot terug naar de stal.",
+     "tekst": "Help een visser van een zandplaat. Kies zuid, noord, zuid.",
      "beloning": [
       "Metal Coat"
      ],

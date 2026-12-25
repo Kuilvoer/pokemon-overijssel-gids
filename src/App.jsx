@@ -18,7 +18,7 @@ import Bijzonder from './views/Bijzonder.jsx'
 
 const NAV = [
   ['Route', 'route', [['start', 'Start', () => ''], ['stappen', 'Stappenplan', d => d.D.extra.route.stappen.length], ['gyms', 'Gyms & League', d => d.D.gyms.length], ['trainers', 'Trainers', d => new Set(d.D.trainers.map(r => r[11])).size], ['npcs', "NPC's", d => { const n = d.D.extra.npcs; return n.helpers.length + n.missies.length + n.gevers.length }], ['extra', "Extra's", () => ''], ['postgame', 'Na de League', () => '']]],
-  ['Wereld', 'wereld', [['kaart', 'Kaart', d => d.kaart?.plekken.length ?? ''], ['wild', 'Wilde Pokémon', d => new Set(d.D.wild.map(r => r[1])).size], ['bijzonder', 'Bijzondere Pokémon', d => d.D.wild.filter(r => r[8] == null).length], ['items', 'Items', d => d.D.items.length], ['winkels', 'Winkels', d => new Set(d.D.shops.map(r => r[1])).size]]],
+  ['Wereld', 'wereld', [['kaart', 'Kaart', d => d.kaart?.plekken.length ?? ''], ['wild', 'Wilde Pokémon', d => new Set(d.D.wild.map(r => r[1])).size], ['bijzonder', 'Bijzondere Pokémon', d => d.D.wild.filter(r => r[2] === 'Terugkerend').length], ['items', 'Items', d => d.D.items.length], ['winkels', 'Winkels', d => new Set(d.D.shops.map(r => r[1])).size]]],
   ['Naslag', 'naslag', [['pokedex', 'Pokédex', d => d.D.dex.length], ['leersets', 'Leersets', d => d.learnBy.size], ['tms', "TM's en HM's", d => d.D.tms.length], ['moves', 'Moves', d => d.D.moves.length], ['abilities', 'Abilities', d => d.D.abil.length]]],
 ]
 const VIEWS = { start: Start, stappen: Plan, gyms: Gyms, trainers: Trainers, npcs: Npcs, extra: Extra, postgame: Postgame, kaart: Kaart, wild: Wild, bijzonder: Bijzonder, items: Items, winkels: Shops, pokedex: Dex, leersets: Learn, tms: Tms, moves: Moves, abilities: Abilities }

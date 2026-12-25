@@ -17,7 +17,7 @@ function Gevangen({ naam, lijst, set }) {
 function Vogels({ vang }) {
   const { D } = useData()
   const x = D.extra.vogels
-  const vogels = Object.keys(x.plekken).map(loc => ({ loc, r: D.wild.find(r => r[1] === loc && r[2] === 'Eenmalig') })).filter(v => v.r)
+  const vogels = Object.keys(x.plekken).map(loc => ({ loc, r: D.wild.find(r => r[1] === loc && ['Terugkerend', 'Eenmalig'].includes(r[2])) })).filter(v => v.r)
   const beloning = D.items.find(r => r[1] === x.beloning && r[4] === 'Krijg je van iemand')
   return (
     <>

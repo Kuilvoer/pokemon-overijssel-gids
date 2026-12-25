@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tekent de wereldkaart en alle losse buitenkaarten uit de game (echte tiles) naar public/kaart/.
 
-Gebruik (vanuit ov-site):  python3 scripts/extract-kaart.py [--tag hh-v3.1]
+Gebruik (vanuit ov-site):  python3 scripts/extract-kaart.py [--tag hh-v4.0]
 
 De game-repo blijft onaangeroerd: een `git archive` van de tag gaat naar .cache/, met de eigen tekenaar
 van de game (tools/render_map.py). Schrijft:
@@ -34,7 +34,7 @@ LOS = ["HH_Texel", "HH_Vlieland", "HH_Terschelling", "HH_Ameland", "HH_Engelsman
 NATUUR = [["HH_DeKoele2", "HH_DeHorte", "HH_Vechtarm"], ["HH_Vlindereiland", "HH_Groevebodem"]]
 # De wereld sluit sinds v4.0 niet meer precies: kleine verschuiving zodat niets over elkaar ligt.
 SCHUIF = {"Zwolle": (-3, -27), "ZwolleZuid": (-3, 0), "LaagZuthem": (-7, 0)}
-DECOR = {"HH_Waddenzee"}      # alleen voor de vaarscène
+DECOR = {"HH_Waddenzee", "HH_Reddingszee"}      # alleen voor een scène
 PX = 4
 RAND = 6        # lege tegels tussen losse kaarten
 
@@ -110,7 +110,7 @@ def zet_losse(maps):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--tag", default="hh-v3.1")
+    p.add_argument("--tag", default="hh-v4.0")
     a = p.parse_args()
     root = bron(a.tag)
     rm = laad("render_map", root / "tools/render_map.py")
